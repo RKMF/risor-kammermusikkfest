@@ -36,7 +36,7 @@ interface DirectImageProps {
   credit?: string;
   alignment?: 'left' | 'center' | 'right';
   size?: 'small' | 'medium' | 'large' | 'full';
-  aspectRatio?: '4:5' | '1:1' | '16:9' | '9:16' | number;
+  aspectRatio?: '4:5' | '1:1' | '4:3' | '16:9' | '9:16' | number;
   className?: string;
   loading?: 'lazy' | 'eager';
   quality?: number;
@@ -56,7 +56,7 @@ interface ImageComponentProps {
     caption?: string;
     credit?: string;
   };
-  aspectRatio?: '4:5' | '1:1' | '16:9' | '9:16' | number;
+  aspectRatio?: '4:5' | '1:1' | '4:3' | '16:9' | '9:16' | number;
   size?: 'small' | 'medium' | 'large' | 'full';
   alignment?: 'left' | 'center' | 'right';
   _key?: string;

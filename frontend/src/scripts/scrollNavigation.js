@@ -191,8 +191,12 @@ function getDirectionalTarget(targets, currentScroll, direction) {
 function updateButtonStates(container, nav) {
   const prevBtn = nav.querySelector('[data-direction="prev"]');
   const nextBtn = nav.querySelector('[data-direction="next"]');
+  const overflowing = hasOverflow(container);
 
-  if (!hasOverflow(container)) {
+  // Content carousels use this to center short rows without breaking scrolling.
+  container.dataset.noOverflow = overflowing ? 'false' : 'true';
+
+  if (!overflowing) {
     nav.dataset.noOverflow = 'true';
     return;
   } else {

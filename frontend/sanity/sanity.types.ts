@@ -137,6 +137,7 @@ export type ContentScrollContainer = {
         _key: string;
       } & PortableTextBlock)
   >;
+  cardFormat?: '1:1' | '4:5' | '4:3' | '9:16';
   showScrollbar?: boolean;
 };
 
@@ -550,6 +551,7 @@ export type VideoComponent = {
   vimeoUrl?: string;
   externalUrl?: string;
   aspectRatio?: '1:1' | '4:5' | '9:16' | '16:9';
+  cardFormat?: '1:1' | '4:5' | '4:3' | '9:16';
   title?: string;
   description?: string;
   autoplay?: boolean;
@@ -578,11 +580,13 @@ export type ImageComponent = {
   alt?: string;
   caption?: string;
   aspectRatio?: '1:1' | '4:5' | '9:16' | '4:3';
+  cardFormat?: '1:1' | '4:5' | '4:3' | '9:16';
 };
 
 export type PortableTextBlock = {
   _type: 'portableTextBlock';
   content?: PortableText;
+  cardFormat?: '1:1' | '4:5' | '4:3' | '9:16';
 };
 
 export type PortableText = Array<
@@ -676,6 +680,7 @@ export type QuoteComponent = {
   author?: string;
   source?: string;
   cite?: string;
+  cardFormat?: '1:1' | '4:5' | '4:3' | '9:16';
 };
 
 export type Title = {
@@ -1607,6 +1612,44 @@ export type EventDate = {
   isActive?: boolean;
 };
 
+export type SanityReleaseMetadata = {
+  _type: 'sanity.releaseMetadata';
+  title?: string;
+  description?: string;
+  releaseType?: 'asap' | 'scheduled' | 'undecided';
+  intendedPublishAt?: string;
+  cardinality?: 'many' | 'one';
+};
+
+export type SystemRelease = {
+  _id: string;
+  _type: 'system.release';
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  state?:
+    | 'active'
+    | 'archiving'
+    | 'unarchiving'
+    | 'archived'
+    | 'published'
+    | 'publishing'
+    | 'scheduled'
+    | 'scheduling';
+  error?: {
+    message?: string;
+  };
+  publishAt?: string;
+  publishedAt?: string;
+  metadata?: SanityReleaseMetadata;
+  finalDocumentStates?: Array<{
+    id?: string;
+    _key: string;
+  }>;
+  userId?: string;
+};
+
 export type SanityImagePaletteSwatch = {
   _type: 'sanity.imagePaletteSwatch';
   background?: string;
@@ -1767,6 +1810,8 @@ export type AllSanitySchemaTypes =
   | Article
   | Venue
   | EventDate
+  | SanityReleaseMetadata
+  | SystemRelease
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions

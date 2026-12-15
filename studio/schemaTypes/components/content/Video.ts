@@ -4,6 +4,7 @@ import { PlayIcon } from '@sanity/icons/Play';
 
 import { componentValidation } from '../../shared/validation';
 import type { VideoData, ComponentHTMLGenerator, ValidationRule } from '../../shared/types';
+import { isInsideContentScrollContainer, scrollCardFormatField } from './ScrollCardFormat';
 
 // Helper functions to extract video IDs from URLs
 function extractYouTubeId(url: string): string | null {
@@ -128,7 +129,9 @@ export const videoComponent = defineType({
         layout: 'radio',
       },
       initialValue: '16:9',
+      hidden: ({ document, path }) => isInsideContentScrollContainer(document, path),
     }),
+    scrollCardFormatField,
     defineField({
       name: 'title',
       title: 'Tittel',
