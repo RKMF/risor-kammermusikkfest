@@ -147,10 +147,12 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
     align-items: flex-start; /* Parent controls alignment - force top alignment */
     list-style: none;
     margin: 0;
+    width: 100%;
     padding-block: var(--space-xs) var(--space-m);
   }
 
   /* Center short carousels, while overflowing carousels remain start-aligned. */
+  .content-scroll-container--centered .scroll-list,
   .scroll-list[data-no-overflow='true'] {
     justify-content: center;
   }

@@ -192,9 +192,13 @@ function updateButtonStates(container, nav) {
   const prevBtn = nav.querySelector('[data-direction="prev"]');
   const nextBtn = nav.querySelector('[data-direction="next"]');
   const overflowing = hasOverflow(container);
+  const contentScroll = container.closest('.content-scroll-container');
 
   // Content carousels use this to center short rows without breaking scrolling.
   container.dataset.noOverflow = overflowing ? 'false' : 'true';
+  if (contentScroll) {
+    contentScroll.classList.toggle('content-scroll-container--centered', !overflowing);
+  }
 
   if (!overflowing) {
     nav.dataset.noOverflow = 'true';
