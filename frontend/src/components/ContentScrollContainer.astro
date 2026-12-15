@@ -67,14 +67,17 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
   style={`--content-scroll-card-ratio: ${defaultCardFormatCss}`}
   {...sanityAttributes}
 >
-  <div class="content-scroll-track">
-    {title && <h2 class="scroll-container-title">{title}</h2>}
+  <div
+    class="scroll-container-wrapper content-scroll-viewport"
+    data-scroll-step="item"
+    tabindex="0"
+    aria-label={title || 'Innhold'}
+  >
+    <div class="content-scroll-track">
+      {title && <h2 class="scroll-container-title">{title}</h2>}
 
-    <div class="scroll-container-wrapper" data-scroll-step="item">
       <ul
-        class="scroll-list scroll-container scroll-container--always scroll-container--content scroll-container--hide-scrollbar"
-        tabindex="0"
-        aria-label={title || 'Innhold'}
+        class="scroll-list"
       >
         {items.map((item) => {
           if (!item) return null
@@ -134,12 +137,22 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
   }
 
   .content-scroll-track {
-    width: 100%;
+    width: max-content;
+    margin-inline: auto;
   }
 
-  .content-scroll-track > .scroll-container-wrapper {
+  .content-scroll-viewport {
     width: 100%;
-    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .content-scroll-viewport::-webkit-scrollbar {
+    display: none;
   }
 
   .scroll-container-title {
@@ -162,14 +175,10 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
     align-items: flex-start; /* Parent controls alignment - force top alignment */
     list-style: none;
     margin: 0;
-    width: 100%;
+    width: max-content;
     padding-block: var(--space-xs) var(--space-m);
-    justify-content: center;
-  }
-
-  /* Center fitting rows; safely fall back to the start edge when they overflow. */
-  .scroll-list {
-    justify-content: safe center;
+    display: flex;
+    gap: var(--space-m-l);
   }
 
   .scroll-item {
@@ -177,6 +186,8 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
     height: clamp(375px, 43.75vw, 400px);
     aspect-ratio: var(--content-scroll-card-ratio, 4 / 5);
     width: auto;
+    flex: 0 0 auto;
+    scroll-snap-align: start;
     overflow: hidden;
     position: relative;
   }
