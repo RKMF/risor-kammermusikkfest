@@ -77,7 +77,11 @@ function getStepMode(wrapper) {
 
 /** Resolve concrete scroll targets, including wrappers that use `display: contents`. */
 function getScrollItems(container) {
-  return Array.from(container.children)
+  const children = container.classList.contains('content-scroll-viewport')
+    ? container.querySelectorAll('.scroll-item')
+    : container.children;
+
+  return Array.from(children)
     .map((child) => {
       if (!(child instanceof HTMLElement)) return null;
 
@@ -255,6 +259,7 @@ function scrollContainer(container, direction, stepMode, items = []) {
 const SCROLL_CONTAINER_SELECTORS = [
   '.scroll-container',
   '.scroll-container--always',
+  '.content-scroll-viewport',
   '.date-filter-buttons',
   '.venue-filter-buttons'
 ].join(', ');
@@ -276,7 +281,9 @@ function findNavForWrapper(wrapper) {
 function setupScrollContainer(wrapper) {
   if (wrapper.dataset.scrollNavInitialized === 'true') return;
 
-  const container = wrapper.querySelector(SCROLL_CONTAINER_SELECTORS);
+  const container = wrapper.matches(SCROLL_CONTAINER_SELECTORS)
+    ? wrapper
+    : wrapper.querySelector(SCROLL_CONTAINER_SELECTORS);
   const nav = findNavForWrapper(wrapper);
 
   if (!container || !nav) return;
