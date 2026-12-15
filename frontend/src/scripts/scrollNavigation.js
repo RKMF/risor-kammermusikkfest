@@ -198,6 +198,19 @@ function updateButtonStates(container, nav) {
   container.dataset.noOverflow = overflowing ? 'false' : 'true';
   if (contentScroll) {
     contentScroll.classList.toggle('content-scroll-container--centered', !overflowing);
+
+    // Match the heading's left edge to the first centered card.
+    const firstItem = container.firstElementChild;
+    if (!overflowing && firstItem instanceof HTMLElement) {
+      const containerRect = container.getBoundingClientRect();
+      const itemRect = firstItem.getBoundingClientRect();
+      contentScroll.style.setProperty(
+        '--content-scroll-heading-offset',
+        `${Math.max(0, itemRect.left - containerRect.left)}px`,
+      );
+    } else {
+      contentScroll.style.removeProperty('--content-scroll-heading-offset');
+    }
   }
 
   if (!overflowing) {
