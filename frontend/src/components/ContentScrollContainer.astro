@@ -67,59 +67,61 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
   style={`--content-scroll-card-ratio: ${defaultCardFormatCss}`}
   {...sanityAttributes}
 >
-  {title && <h2 class="scroll-container-title">{title}</h2>}
+  <div class="content-scroll-track">
+    {title && <h2 class="scroll-container-title">{title}</h2>}
 
-  <div class="scroll-container-wrapper" data-scroll-step="item">
-    <ul
-      class="scroll-list scroll-container scroll-container--always scroll-container--content scroll-container--hide-scrollbar"
-      tabindex="0"
-      aria-label={title || 'Innhold'}
-    >
-      {items.map((item) => {
-        if (!item) return null
-        const itemFormat = normalizeCardFormat(item.cardFormat || cardFormat)
-        const itemFormatCss = cardFormatCss[itemFormat]
+    <div class="scroll-container-wrapper" data-scroll-step="item">
+      <ul
+        class="scroll-list scroll-container scroll-container--always scroll-container--content scroll-container--hide-scrollbar"
+        tabindex="0"
+        aria-label={title || 'Innhold'}
+      >
+        {items.map((item) => {
+          if (!item) return null
+          const itemFormat = normalizeCardFormat(item.cardFormat || cardFormat)
+          const itemFormatCss = cardFormatCss[itemFormat]
 
-        // Handle imageComponent items with inline rendering
-        if (item._type === 'imageComponent' && item.image) {
-          const imageSource = item.image
-          const imageAlt = stegaClean(item.alt || '')
-          const imageCredit = stegaClean(
-            (currentLanguage === 'en'
-              ? item.credit_en || item.credit_no || item.credit
-              : item.credit_no || item.credit_en || item.credit) || '',
-          )
+          // Handle imageComponent items with inline rendering
+          if (item._type === 'imageComponent' && item.image) {
+            const imageSource = item.image
+            const imageAlt = stegaClean(item.alt || '')
+            const imageCredit = stegaClean(
+              (currentLanguage === 'en'
+                ? item.credit_en || item.credit_no || item.credit
+                : item.credit_no || item.credit_en || item.credit) || '',
+            )
 
+            return (
+              <li class="scroll-item" style={`--content-scroll-card-ratio: ${itemFormatCss}`}>
+                {imageSource ? (
+                  <Image
+                    image={imageSource}
+                    alt={imageAlt}
+                    credit={imageCredit}
+                    size="small"
+                    aspectRatio={itemFormat}
+                    loading="lazy"
+                    quality={IMAGE_QUALITY.CARD}
+                    className="scroll-image"
+                  />
+                ) : (
+                  <div class="image-placeholder">
+                    <span>Bilde ikke tilgjengelig</span>
+                  </div>
+                )}
+              </li>
+            )
+          }
+
+          // Handle other component types with DynamicComponent
           return (
             <li class="scroll-item" style={`--content-scroll-card-ratio: ${itemFormatCss}`}>
-              {imageSource ? (
-                <Image
-                  image={imageSource}
-                  alt={imageAlt}
-                  credit={imageCredit}
-                  size="small"
-                  aspectRatio={itemFormat}
-                  loading="lazy"
-                  quality={IMAGE_QUALITY.CARD}
-                  className="scroll-image"
-                />
-              ) : (
-                <div class="image-placeholder">
-                  <span>Bilde ikke tilgjengelig</span>
-                </div>
-              )}
+              <DynamicComponent block={item} />
             </li>
           )
-        }
-
-        // Handle other component types with DynamicComponent
-        return (
-          <li class="scroll-item" style={`--content-scroll-card-ratio: ${itemFormatCss}`}>
-            <DynamicComponent block={item} />
-          </li>
-        )
-      })}
-    </ul>
+        })}
+      </ul>
+    </div>
   </div>
   {credit && <p class="content-scroll-credit">{credit}</p>}
   <ScrollNavigation size="medium" ariaLabel={title ? `Bla i ${title.toLowerCase()}` : 'Bla i innhold'} />
@@ -129,6 +131,10 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
   .content-scroll-container {
     container-type: inline-size;
     padding-block: var(--space-5);
+  }
+
+  .content-scroll-track {
+    width: 100%;
   }
 
   .scroll-container-title {
@@ -159,6 +165,20 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
   .content-scroll-container--centered .scroll-list,
   .scroll-list[data-no-overflow='true'] {
     justify-content: center;
+  }
+
+  /* Keep the heading on the same centered track as the first card. */
+  .content-scroll-container--centered .content-scroll-track,
+  .content-scroll-container:has(.scroll-list[data-no-overflow='true']) .content-scroll-track {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .content-scroll-container--centered .scroll-list,
+  .scroll-list[data-no-overflow='true'] {
+    width: fit-content;
+    max-width: 100%;
   }
 
   .scroll-item {
