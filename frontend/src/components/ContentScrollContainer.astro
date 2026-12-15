@@ -168,17 +168,8 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
   }
 
   /* Keep the heading on the same centered track as the first card. */
-  .content-scroll-container--centered .content-scroll-track,
-  .content-scroll-container:has(.scroll-list[data-no-overflow='true']) .content-scroll-track {
-    width: fit-content;
-    max-width: 100%;
-    margin-inline: auto;
-  }
-
-  .content-scroll-container--centered .scroll-list,
-  .scroll-list[data-no-overflow='true'] {
-    width: fit-content;
-    max-width: 100%;
+  .content-scroll-container--centered .scroll-container-title {
+    margin-inline-start: var(--content-scroll-heading-offset, 0px);
   }
 
   .scroll-item {
