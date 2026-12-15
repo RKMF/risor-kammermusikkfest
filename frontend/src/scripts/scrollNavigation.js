@@ -224,7 +224,7 @@ function updateButtonStates(container, nav) {
 
     // Match the heading's left edge to the first centered card.
     const firstItem = container.firstElementChild;
-    if (!overflowing && firstItem instanceof HTMLElement) {
+    if (firstItem instanceof HTMLElement) {
       const containerRect = container.getBoundingClientRect();
       const itemRect = firstItem.getBoundingClientRect();
       contentScroll.style.setProperty(
