@@ -159,16 +159,16 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
     margin: 0;
     width: 100%;
     padding-block: var(--space-xs) var(--space-m);
-  }
-
-  /* Center short carousels, while overflowing carousels remain start-aligned. */
-  .content-scroll-container--centered .scroll-list,
-  .scroll-list[data-no-overflow='true'] {
     justify-content: center;
   }
 
-  /* Keep the heading on the same centered track as the first card. */
-  .content-scroll-container--centered .scroll-container-title {
+  /* Center fitting rows; safely fall back to the start edge when they overflow. */
+  .scroll-list {
+    justify-content: safe center;
+  }
+
+  /* Keep the heading on the same track as the first card. */
+  .scroll-container-title {
     margin-inline-start: var(--content-scroll-heading-offset, 0px);
   }
 
