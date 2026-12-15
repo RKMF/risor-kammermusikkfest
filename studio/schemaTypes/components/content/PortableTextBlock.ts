@@ -2,6 +2,7 @@ import { defineField, defineType } from 'sanity';
 import { TextIcon } from '@sanity/icons/Text';
 
 import { LoremIpsumInput } from './LoremIpsumButton';
+import { scrollCardFormatField } from './ScrollCardFormat';
 
 export const portableTextBlock = defineType({
   name: 'portableTextBlock',
@@ -20,6 +21,7 @@ export const portableTextBlock = defineType({
         input: LoremIpsumInput,
       },
     }),
+    scrollCardFormatField,
   ],
   preview: {
     select: {

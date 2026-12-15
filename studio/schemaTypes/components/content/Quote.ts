@@ -3,6 +3,7 @@ import { AddCommentIcon } from '@sanity/icons/AddComment';
 
 import { componentSpecificValidation, componentValidation } from '../../shared/validation';
 import type { QuoteData, ComponentHTMLGenerator, ValidationRule } from '../../shared/types';
+import { scrollCardFormatField } from './ScrollCardFormat';
 
 // HTML escape utility function
 function escapeHtml(text: string): string {
@@ -68,6 +69,7 @@ export const quoteComponent = defineType({
       description: 'Valgfri URL til den opprinnelige kilden.',
       validation: componentValidation.url,
     }),
+    scrollCardFormatField,
   ],
   preview: {
     select: {

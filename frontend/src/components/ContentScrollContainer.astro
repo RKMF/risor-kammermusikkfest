@@ -12,6 +12,7 @@ interface Props {
   credit_no?: string
   credit_en?: string
   items?: any[]
+  cardFormat?: '1:1' | '4:5' | '4:3' | '9:16'
   showScrollbar?: boolean
   className?: string
   _key?: string
@@ -24,6 +25,7 @@ const {
   credit_no: rawCreditNo,
   credit_en: rawCreditEn,
   items: rawItems,
+  cardFormat: rawCardFormat,
   showScrollbar = false,
   className = '',
   _key,
@@ -32,6 +34,20 @@ const {
 
 // Ensure items is always an array (handles null from Sanity)
 const items = rawItems ?? []
+const allowedCardFormats = ['1:1', '4:5', '4:3', '9:16'] as const
+type CardFormat = (typeof allowedCardFormats)[number]
+const normalizeCardFormat = (value: unknown): CardFormat => {
+  const cleaned = typeof value === 'string' ? stegaClean(value) : undefined
+  return allowedCardFormats.includes(cleaned as CardFormat) ? cleaned as CardFormat : '4:5'
+}
+const cardFormat = normalizeCardFormat(rawCardFormat)
+const cardFormatCss = {
+  '1:1': '1 / 1',
+  '4:5': '4 / 5',
+  '4:3': '4 / 3',
+  '9:16': '9 / 16',
+} satisfies Record<CardFormat, string>
+const defaultCardFormatCss = cardFormatCss[cardFormat]
 const currentLanguage = detectLanguage(Astro.request)
 const credit = stegaClean(
   (currentLanguage === 'en'
@@ -46,7 +62,11 @@ const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
 const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
 ---
 
-<section class={`content-scroll-container ${scrollbarClass} ${className}`} {...sanityAttributes}>
+<section
+  class={`content-scroll-container ${scrollbarClass} ${className}`}
+  style={`--content-scroll-card-ratio: ${defaultCardFormatCss}`}
+  {...sanityAttributes}
+>
   {title && <h2 class="scroll-container-title">{title}</h2>}
 
   <div class="scroll-container-wrapper" data-scroll-step="item">
@@ -57,20 +77,24 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
     >
       {items.map((item) => {
         if (!item) return null
+        const itemFormat = normalizeCardFormat(item.cardFormat || cardFormat)
+        const itemFormatCss = cardFormatCss[itemFormat]
 
         // Handle imageComponent items with inline rendering
         if (item._type === 'imageComponent' && item.image) {
           const imageSource = item.image
           const imageAlt = stegaClean(item.alt || '')
+          const imageCredit = stegaClean(item.credit || '')
 
           return (
-            <li class="scroll-item">
+            <li class="scroll-item" style={`--content-scroll-card-ratio: ${itemFormatCss}`}>
               {imageSource ? (
                 <Image
                   image={imageSource}
                   alt={imageAlt}
+                  credit={imageCredit}
                   size="small"
-                  aspectRatio="4:5"
+                  aspectRatio={itemFormat}
                   loading="lazy"
                   quality={IMAGE_QUALITY.CARD}
                   className="scroll-image"
@@ -86,7 +110,7 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
 
         // Handle other component types with DynamicComponent
         return (
-          <li class="scroll-item">
+          <li class="scroll-item" style={`--content-scroll-card-ratio: ${itemFormatCss}`}>
             <DynamicComponent block={item} />
           </li>
         )
@@ -126,10 +150,16 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
     padding-block: var(--space-xs) var(--space-m);
   }
 
+  /* Center short carousels, while overflowing carousels remain start-aligned. */
+  .scroll-list[data-no-overflow='true'] {
+    justify-content: center;
+  }
+
   .scroll-item {
-    /* Match composer card sizing - fluid width, fixed aspect ratio */
-    width: clamp(300px, 35vw, 320px);
-    aspect-ratio: 4 / 5;
+    /* Preserve the existing 4:5 card height while allowing the width to follow the format. */
+    height: clamp(375px, 43.75vw, 400px);
+    aspect-ratio: var(--content-scroll-card-ratio, 4 / 5);
+    width: auto;
     overflow: hidden;
     position: relative;
   }
@@ -141,8 +171,19 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
     height: 100%;
   }
 
-  /* Hide image captions in scroll context - image fills entire card */
+  /* Keep credits visible below images, matching the header-image treatment. */
+  .scroll-item > :global(.image-container) {
+    display: flex;
+    flex-direction: column;
+  }
+
   .scroll-item :global(.image-caption) {
+    display: block;
+    flex: 0 0 auto;
+    margin-top: var(--space-2xs);
+  }
+
+  .scroll-item :global(.caption-text) {
     display: none;
   }
 
@@ -155,7 +196,9 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
 
   .scroll-item :global(.image) {
     width: 100%;
-    height: 100%;
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
     max-height: none;
   }
 

@@ -34,7 +34,7 @@ export const contentScrollContainer = defineType({
       name: 'items',
       title: 'Innhold',
       type: 'array',
-      description: 'Legg til innhold. Alt vises som 4:5 kort - bildets aspect ratio ignoreres.',
+      description: 'Legg til innhold. Alle elementer bruker valgt kortformat, med valgfri overstyring per kort.',
       of: [
         { type: 'imageComponent' },
         { type: 'videoComponent' },
@@ -43,6 +43,22 @@ export const contentScrollContainer = defineType({
       ],
       validation: (Rule) =>
         Rule.required().min(2).max(12).error('Karusellen må ha mellom 2 og 12 elementer'),
+    }),
+    defineField({
+      name: 'cardFormat',
+      title: 'Kortformat',
+      type: 'string',
+      description: 'Velg format for alle kortene. Kortene beholder samme høyde.',
+      options: {
+        list: [
+          { title: 'Kvadrat (1:1)', value: '1:1' },
+          { title: 'Portrett (4:5)', value: '4:5' },
+          { title: 'Landskap (4:3)', value: '4:3' },
+          { title: 'Stående (9:16)', value: '9:16' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: '4:5',
     }),
     defineField({
       name: 'showScrollbar',
@@ -63,15 +79,16 @@ export const contentScrollContainer = defineType({
     select: {
       title: 'title',
       items: 'items',
+      cardFormat: 'cardFormat',
       showScrollbar: 'showScrollbar',
     },
-    prepare({ title, items, showScrollbar }) {
+    prepare({ title, items, cardFormat, showScrollbar }) {
       const itemCount = items?.length || 0;
       const scrollbarStatus = showScrollbar ? 'med scrollbar' : 'uten scrollbar';
 
       return {
         title: title || 'Innholdskarusell',
-        subtitle: `${itemCount} elementer (4:5 kort) • ${scrollbarStatus}`,
+        subtitle: `${itemCount} elementer (${cardFormat || '4:5'} kort) • ${scrollbarStatus}`,
         media: InlineElementIcon,
       };
     },
