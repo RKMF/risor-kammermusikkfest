@@ -57,6 +57,27 @@ function hasOverflow(container) {
 }
 
 /**
+ * Checks overflow from the rendered card row, excluding scroll-container padding.
+ * @param {HTMLElement} container - The content scroll container
+ * @returns {boolean} True if the cards exceed the available width
+ */
+function hasContentOverflow(container) {
+  const items = Array.from(container.children).filter(
+    (item) => item instanceof HTMLElement,
+  );
+  if (items.length === 0) return false;
+
+  const styles = window.getComputedStyle(container);
+  const gap = parseFloat(styles.columnGap) || 0;
+  const contentWidth = items.reduce(
+    (total, item) => total + item.getBoundingClientRect().width,
+    0,
+  ) + gap * Math.max(0, items.length - 1);
+
+  return contentWidth > container.clientWidth + BOUNDARY_TOLERANCE;
+}
+
+/**
  * Gets the maximum usable scrollLeft value for a container.
  * @param {HTMLElement} container - The scroll container
  * @returns {number} Maximum scrollLeft value
@@ -191,8 +212,10 @@ function getDirectionalTarget(targets, currentScroll, direction) {
 function updateButtonStates(container, nav) {
   const prevBtn = nav.querySelector('[data-direction="prev"]');
   const nextBtn = nav.querySelector('[data-direction="next"]');
-  const overflowing = hasOverflow(container);
   const contentScroll = container.closest('.content-scroll-container');
+  const overflowing = contentScroll
+    ? hasContentOverflow(container)
+    : hasOverflow(container);
 
   // Content carousels use this to center short rows without breaking scrolling.
   container.dataset.noOverflow = overflowing ? 'false' : 'true';
