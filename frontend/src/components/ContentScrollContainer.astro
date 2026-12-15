@@ -84,7 +84,11 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
         if (item._type === 'imageComponent' && item.image) {
           const imageSource = item.image
           const imageAlt = stegaClean(item.alt || '')
-          const imageCredit = stegaClean(item.credit || '')
+          const imageCredit = stegaClean(
+            (currentLanguage === 'en'
+              ? item.credit_en || item.credit_no || item.credit
+              : item.credit_no || item.credit_en || item.credit) || '',
+          )
 
           return (
             <li class="scroll-item" style={`--content-scroll-card-ratio: ${itemFormatCss}`}>

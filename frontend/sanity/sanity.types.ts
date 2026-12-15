@@ -580,6 +580,8 @@ export type ImageComponent = {
   alt?: string;
   caption?: string;
   aspectRatio?: '1:1' | '4:5' | '9:16' | '4:3';
+  credit_no?: string;
+  credit_en?: string;
   cardFormat?: '1:1' | '4:5' | '4:3' | '9:16';
 };
 

@@ -30,7 +30,11 @@ export const imageComponent = defineType({
       type: 'string',
       description:
         'Hvem som har tatt eller eier bildet (f.eks. "Foto: John Doe" eller "Kilde: Unsplash")',
-      validation: componentValidation.title,
+      validation: (Rule) =>
+        Rule.custom((value: string | undefined, context: any) => {
+          if (isInsideContentScrollContainer(context.document, context.path)) return true;
+          return value ? true : 'Kreditering er påkrevd';
+        }).warning('Kreditering bør fylles ut'),
     }),
     defineField({
       name: 'alt',
@@ -62,7 +66,40 @@ export const imageComponent = defineType({
       initialValue: '4:5',
       hidden: ({ document, path }) => isInsideContentScrollContainer(document, path),
     }),
+    defineField({
+      name: 'credit_no',
+      title: 'Kreditering (norsk)',
+      type: 'string',
+      fieldset: 'scrollCredit',
+      description: 'Kreditering som vises på norsk i innholdskarusellen.',
+      hidden: ({ document, path }) => !isInsideContentScrollContainer(document, path),
+      validation: (Rule) =>
+        Rule.custom((value: string | undefined, context: any) => {
+          if (!isInsideContentScrollContainer(context.document, context.path)) return true;
+          return value ? true : 'Norsk kreditering er påkrevd';
+        }).warning('Norsk kreditering bør fylles ut'),
+    }),
+    defineField({
+      name: 'credit_en',
+      title: 'Kreditering (English)',
+      type: 'string',
+      fieldset: 'scrollCredit',
+      description: 'Kreditering som vises på engelsk i innholdskarusellen.',
+      hidden: ({ document, path }) => !isInsideContentScrollContainer(document, path),
+      validation: (Rule) =>
+        Rule.custom((value: string | undefined, context: any) => {
+          if (!isInsideContentScrollContainer(context.document, context.path)) return true;
+          return value ? true : 'Engelsk kreditering er påkrevd';
+        }).warning('Engelsk kreditering bør fylles ut'),
+    }),
     scrollCardFormatField,
+  ],
+  fieldsets: [
+    {
+      name: 'scrollCredit',
+      title: 'Kreditering i innholdskarusell',
+      options: { columns: 2 },
+    },
   ],
   preview: {
     select: {
