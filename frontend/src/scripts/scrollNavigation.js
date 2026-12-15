@@ -61,22 +61,6 @@ function hasOverflow(container) {
  * @param {HTMLElement} container - The content scroll container
  * @returns {boolean} True if the cards exceed the available width
  */
-function hasContentOverflow(container) {
-  const items = Array.from(container.children).filter(
-    (item) => item instanceof HTMLElement,
-  );
-  if (items.length === 0) return false;
-
-  const styles = window.getComputedStyle(container);
-  const gap = parseFloat(styles.columnGap) || 0;
-  const contentWidth = items.reduce(
-    (total, item) => total + item.getBoundingClientRect().width,
-    0,
-  ) + gap * Math.max(0, items.length - 1);
-
-  return contentWidth > container.clientWidth + BOUNDARY_TOLERANCE;
-}
-
 /**
  * Gets the maximum usable scrollLeft value for a container.
  * @param {HTMLElement} container - The scroll container
@@ -212,29 +196,10 @@ function getDirectionalTarget(targets, currentScroll, direction) {
 function updateButtonStates(container, nav) {
   const prevBtn = nav.querySelector('[data-direction="prev"]');
   const nextBtn = nav.querySelector('[data-direction="next"]');
-  const contentScroll = container.closest('.content-scroll-container');
-  const overflowing = contentScroll
-    ? hasContentOverflow(container)
-    : hasOverflow(container);
+  const overflowing = hasOverflow(container);
 
   // Content carousels use this to center short rows without breaking scrolling.
   container.dataset.noOverflow = overflowing ? 'false' : 'true';
-  if (contentScroll) {
-    contentScroll.classList.toggle('content-scroll-container--centered', !overflowing);
-
-    // Match the heading's left edge to the first centered card.
-    const firstItem = container.firstElementChild;
-    if (firstItem instanceof HTMLElement) {
-      const containerRect = container.getBoundingClientRect();
-      const itemRect = firstItem.getBoundingClientRect();
-      contentScroll.style.setProperty(
-        '--content-scroll-heading-offset',
-        `${Math.max(0, itemRect.left - containerRect.left)}px`,
-      );
-    } else {
-      contentScroll.style.removeProperty('--content-scroll-heading-offset');
-    }
-  }
 
   if (!overflowing) {
     nav.dataset.noOverflow = 'true';

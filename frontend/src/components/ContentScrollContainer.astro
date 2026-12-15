@@ -134,7 +134,16 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
   }
 
   .content-scroll-track {
+    display: grid;
+    grid-template-columns: minmax(0, max-content);
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .content-scroll-track > .scroll-container-wrapper {
     width: 100%;
+    min-width: 0;
   }
 
   .scroll-container-title {
@@ -165,11 +174,6 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
   /* Center fitting rows; safely fall back to the start edge when they overflow. */
   .scroll-list {
     justify-content: safe center;
-  }
-
-  /* Keep the heading on the same track as the first card. */
-  .scroll-container-title {
-    margin-inline-start: var(--content-scroll-heading-offset, 0px);
   }
 
   .scroll-item {
