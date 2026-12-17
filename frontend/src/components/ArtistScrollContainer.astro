@@ -95,11 +95,10 @@ if (artistRefs.length > 0) {
 }
 
 // CSS classes based on props
-const containerClass = 'artist-scroll-container'
 const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
 ---
 
-<section class={`${containerClass} ${scrollbarClass}`}>
+<section class:list={['artist-scroll-container scroll-section', scrollbarClass]}>
   <div class="artist-scroll-header scroll-section-header">
     {title && <h2 class="artist-scroll-title">{title}</h2>}
     <a href={artistIndexLink.href} class="artist-scroll-link scroll-section-link hover-underline">{artistIndexLink.text} →</a>
@@ -114,7 +113,7 @@ const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
           if (!artist) return null
 
           return (
-            <li class="artist-item">
+            <li>
               <ArtistCard artist={artist} language={currentLanguage} size="medium" />
             </li>
           )
@@ -125,14 +124,6 @@ const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
 </section>
 
 <style>
-  /* Scroll Container */
-  .artist-scroll-container {
-    container-type: inline-size;
-    width: min(100ch, 100% - 4rem);
-    margin-inline: auto;
-    margin-block: var(--space-m-l); /* Fluid 16px → 30px */
-  }
-
   .artist-scroll-title {
     font-size: var(--step-3);
     font-weight: 600;
@@ -148,11 +139,6 @@ const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
     list-style: none;
     margin: 0;
     padding-block: var(--space-2);
-  }
-
-  .artist-item {
-    /* Container for ArtistCard component */
-    display: contents;
   }
 
   /* Hide scrollbar on touch devices only (mouse users need scrollbar) */
