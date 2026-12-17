@@ -57,6 +57,11 @@ function hasOverflow(container) {
 }
 
 /**
+ * Checks overflow from the rendered card row, excluding scroll-container padding.
+ * @param {HTMLElement} container - The content scroll container
+ * @returns {boolean} True if the cards exceed the available width
+ */
+/**
  * Gets the maximum usable scrollLeft value for a container.
  * @param {HTMLElement} container - The scroll container
  * @returns {number} Maximum scrollLeft value
@@ -72,7 +77,11 @@ function getStepMode(wrapper) {
 
 /** Resolve concrete scroll targets, including wrappers that use `display: contents`. */
 function getScrollItems(container) {
-  return Array.from(container.children)
+  const children = container.classList.contains('content-scroll-viewport')
+    ? container.querySelectorAll('.scroll-item')
+    : container.children;
+
+  return Array.from(children)
     .map((child) => {
       if (!(child instanceof HTMLElement)) return null;
 
@@ -191,8 +200,12 @@ function getDirectionalTarget(targets, currentScroll, direction) {
 function updateButtonStates(container, nav) {
   const prevBtn = nav.querySelector('[data-direction="prev"]');
   const nextBtn = nav.querySelector('[data-direction="next"]');
+  const overflowing = hasOverflow(container);
 
-  if (!hasOverflow(container)) {
+  // Content carousels use this to center short rows without breaking scrolling.
+  container.dataset.noOverflow = overflowing ? 'false' : 'true';
+
+  if (!overflowing) {
     nav.dataset.noOverflow = 'true';
     return;
   } else {
@@ -246,6 +259,7 @@ function scrollContainer(container, direction, stepMode, items = []) {
 const SCROLL_CONTAINER_SELECTORS = [
   '.scroll-container',
   '.scroll-container--always',
+  '.content-scroll-viewport',
   '.date-filter-buttons',
   '.venue-filter-buttons'
 ].join(', ');
@@ -267,7 +281,9 @@ function findNavForWrapper(wrapper) {
 function setupScrollContainer(wrapper) {
   if (wrapper.dataset.scrollNavInitialized === 'true') return;
 
-  const container = wrapper.querySelector(SCROLL_CONTAINER_SELECTORS);
+  const container = wrapper.matches(SCROLL_CONTAINER_SELECTORS)
+    ? wrapper
+    : wrapper.querySelector(SCROLL_CONTAINER_SELECTORS);
   const nav = findNavForWrapper(wrapper);
 
   if (!container || !nav) return;

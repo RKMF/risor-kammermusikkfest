@@ -24,6 +24,13 @@
    CSS VARIABLES - Available at all widths
    ============================================ */
 
+.scroll-section {
+  container-type: inline-size;
+  width: min(100ch, 100%);
+  margin-inline: auto;
+  margin-block: var(--space-m-l);
+}
+
 .scroll-container {
   /* Self-contained container context - enables @container queries */
   container-type: inline-size;

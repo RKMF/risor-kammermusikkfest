@@ -75,7 +75,10 @@ const IMAGE_COMPONENT = `
     "alt": alt,
     "caption": caption,
     "credit": credit,
+    credit_no,
+    credit_en,
     aspectRatio,
+    cardFormat,
     size
   }`
 
@@ -95,6 +98,7 @@ const VIDEO_COMPONENT = `
     vimeoUrl,
     externalUrl,
     aspectRatio,
+    cardFormat,
     title,
     description,
     autoplay,

@@ -326,18 +326,26 @@
           },
           "optional": true
         },
-        "format": {
+        "cardFormat": {
           "type": "objectAttribute",
           "value": {
             "type": "union",
             "of": [
               {
                 "type": "string",
-                "value": "16:9"
+                "value": "1:1"
               },
               {
                 "type": "string",
                 "value": "4:5"
+              },
+              {
+                "type": "string",
+                "value": "4:3"
+              },
+              {
+                "type": "string",
+                "value": "9:16"
               }
             ]
           },
