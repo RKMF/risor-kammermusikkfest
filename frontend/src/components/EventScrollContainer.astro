@@ -250,7 +250,7 @@ switch (sortBy) {
 const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
 ---
 
-<section class="event-scroll-container">
+<section class="event-scroll-container scroll-section">
   <div class="event-scroll-header scroll-section-header">
     {title && <h2 class="event-scroll-title">{title}</h2>}
     <a href={programIndexLink.href} class="event-scroll-link scroll-section-link hover-underline">{programIndexLink.text} →</a>
@@ -271,14 +271,6 @@ const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
 </section>
 
 <style>
-  /* Scroll Container */
-  .event-scroll-container {
-    container-type: inline-size;
-    width: min(100ch, 100%);
-    margin-inline: auto;
-    margin-block: var(--space-m-l); /* Fluid 16px → 30px */
-  }
-
   .event-scroll-title {
     font-size: var(--step-3);
     font-weight: 600;
