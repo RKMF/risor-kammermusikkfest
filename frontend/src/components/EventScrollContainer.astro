@@ -247,31 +247,25 @@ switch (sortBy) {
 }
 
 // CSS classes based on props
-const containerClass = 'event-scroll-container'
 const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
 ---
 
-<section class={`${containerClass} ${scrollbarClass}`}>
+<section class="event-scroll-container">
   <div class="event-scroll-header scroll-section-header">
     {title && <h2 class="event-scroll-title">{title}</h2>}
     <a href={programIndexLink.href} class="event-scroll-link scroll-section-link hover-underline">{programIndexLink.text} →</a>
   </div>
   <div class="scroll-container-wrapper" data-scroll-step="item">
-    <ul
-      class="event-list event-card-collection scroll-container scroll-container--always scroll-container--event-cards scroll-container--styled-scrollbar"
+    <div
+      class:list={['event-card-collection scroll-container scroll-container--always scroll-container--event-cards scroll-container--styled-scrollbar', scrollbarClass]}
+      role="region"
       tabindex="0"
       aria-label={currentLanguage === 'no' ? 'Arrangementer' : 'Events'}
     >
-      {sortedEvents.map((event) => {
-          if (!event) return null
-
-          return (
-            <li class="event-item">
-              <EventCard event={event} language={currentLanguage} />
-            </li>
-          )
-        })}
-    </ul>
+      {sortedEvents.map((event) => (
+        <EventCard event={event} language={currentLanguage} />
+      ))}
+    </div>
   </div>
   <ScrollNavigation size="medium" ariaLabel={currentLanguage === 'no' ? 'Bla gjennom arrangementer' : 'Scroll through events'} />
 </section>
@@ -280,7 +274,7 @@ const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
   /* Scroll Container */
   .event-scroll-container {
     container-type: inline-size;
-    width: min(100ch, 100% - 4rem);
+    width: min(100ch, 100%);
     margin-inline: auto;
     margin-block: var(--space-m-l); /* Fluid 16px → 30px */
   }
@@ -295,35 +289,16 @@ const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
     margin-block-end: var(--space-m);
   }
 
-  /* Scroll list - behavior from scroll-containers.css */
-  .event-list {
-    list-style: none;
-    margin: 0;
-    padding-block: var(--space-2);
-  }
-
-  .event-item {
-    /* Container for EventCard component */
-    display: contents;
-  }
-
   /* Hide scrollbar on touch devices only (mouse users need scrollbar) */
   @media (pointer: coarse) {
-    .hide-scrollbar .event-list.scroll-container {
+    .event-card-collection.hide-scrollbar {
       scrollbar-width: none;
       -ms-overflow-style: none;
       padding-block-end: 0;
     }
 
-    .hide-scrollbar .event-list.scroll-container::-webkit-scrollbar {
+    .event-card-collection.hide-scrollbar::-webkit-scrollbar {
       display: none;
-    }
-  }
-
-  /* Support for reduced motion */
-  @media (prefers-reduced-motion: reduce) {
-    .event-list.scroll-container {
-      scroll-behavior: auto;
     }
   }
 
