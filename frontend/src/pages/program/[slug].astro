@@ -4,6 +4,7 @@ export const prerender = false;
 import EventDetailContent from '../../components/EventDetailContent.astro';
 import { createDataService } from '../../lib/sanity/dataService.js';
 import { InputValidator } from '../../lib/security.js';
+import { getEventSlugRedirect } from '../../lib/eventSlugRedirects';
 
 const slug = InputValidator.validateSlug(Astro.params.slug ?? null);
 if (!slug) {
@@ -14,6 +15,9 @@ const dataService = createDataService(Astro.request);
 let event = null;
 
 try {
+  const redirect = await getEventSlugRedirect(slug, 'no', (candidate) => dataService.hasEventSlug(candidate));
+  if (redirect) return Astro.redirect(redirect + new URL(Astro.request.url).search, 301);
+
   const hasEventSlug = await dataService.hasEventSlug(slug);
   if (!hasEventSlug) {
     return new Response(null, { status: 404 });
