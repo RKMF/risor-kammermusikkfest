@@ -76,7 +76,9 @@ function getImageDimensions(source: any): { width?: number; height?: number } {
 }
 
 function getImageAlt(source: any): string | undefined {
-  const alt = source?.alt || source?.image?.alt;
+  const alt = source && 'shareAlt' in source
+    ? source.shareAlt
+    : source?.alt ?? source?.image?.alt;
   return alt ? stegaClean(alt) : undefined;
 }
 
@@ -99,7 +101,7 @@ if (image?.asset || image?.image?.asset) {
   }
 
   const dimensions = getImageDimensions(image);
-  ogImageAlt = getImageAlt(image) || seoTitle;
+  ogImageAlt = getImageAlt(image);
   ogImageWidth = dimensions.width;
   ogImageHeight = dimensions.height;
 }

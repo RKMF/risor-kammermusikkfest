@@ -577,6 +577,7 @@ export type ImageComponent = {
     _type: 'image';
   };
   credit?: string;
+  decorative?: boolean;
   alt?: string;
   caption?: string;
   aspectRatio?: '1:1' | '4:5' | '9:16' | '4:3';
@@ -616,8 +617,10 @@ export type PortableText = Array<
       media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
+      decorative?: boolean;
       alt?: string;
       caption?: string;
+      credit?: string;
       _type: 'image';
       _key: string;
     }
@@ -822,6 +825,8 @@ export type Composer = {
   };
   imageCredit_no?: string;
   imageCredit_en?: string;
+  imageDecorative?: boolean;
+  imageCardDecorative?: boolean;
   imageAlt_no?: string;
   imageAlt_en?: string;
 };
@@ -969,6 +974,7 @@ export type Page = {
   };
   imageCredit_no?: string;
   imageCredit_en?: string;
+  imageDecorative?: boolean;
   imageAlt_no?: string;
   imageAlt_en?: string;
   publishingStatus?: 'published' | 'staging' | 'draft' | 'scheduled';
@@ -1495,6 +1501,8 @@ export type Event = {
   };
   imageCredit_no?: string;
   imageCredit_en?: string;
+  imageDecorative?: boolean;
+  imageCardDecorative?: boolean;
   imageAlt_no?: string;
   imageAlt_en?: string;
   title_no?: string;
@@ -1539,6 +1547,8 @@ export type Artist = {
   };
   imageCredit_no?: string;
   imageCredit_en?: string;
+  imageDecorative?: boolean;
+  imageCardDecorative?: boolean;
   imageAlt_no?: string;
   imageAlt_en?: string;
   publishingStatus?: 'published' | 'staging' | 'draft' | 'scheduled';
@@ -1577,6 +1587,8 @@ export type Article = {
   };
   imageCredit_no?: string;
   imageCredit_en?: string;
+  imageDecorative?: boolean;
+  imageCardDecorative?: boolean;
   imageAlt_no?: string;
   imageAlt_en?: string;
   publishingStatus?: 'published' | 'staging' | 'draft' | 'scheduled';

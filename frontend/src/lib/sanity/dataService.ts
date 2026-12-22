@@ -158,7 +158,7 @@ export class SanityDataService {
     return this.fetch<HomepageResult | null>(
       QueryBuilder.homepage(this.language),
       options,
-      `homepage:${this.language}`,
+      `homepage:media-v2:${this.language}`,
       CACHE_DURATION.homepage
     );
   }
@@ -169,7 +169,7 @@ export class SanityDataService {
     const result = await this.fetch<GenericPageResult | null>(
       QueryBuilder.pageBySlug(slug, this.language),
       options,
-      `page:${slug}:${this.language}`,
+      `page:media-v2:${slug}:${this.language}`,
       CACHE_DURATION.page
     );
     if (isDevelopment) console.log('[DataService.getPageBySlug] Result:', result ? 'Found' : 'NULL');
@@ -184,7 +184,7 @@ export class SanityDataService {
     return this.fetch<ProgramPageResult | null>(
       QueryBuilder.programPage(this.language),
       options,
-      `programPage:${this.language}`,
+      `programPage:media-v2:${this.language}`,
       CACHE_DURATION.events
     );
   }
@@ -193,7 +193,7 @@ export class SanityDataService {
     return this.fetch<ArtistPageResult | null>(
       QueryBuilder.artistPage(this.language),
       options,
-      `artistPage:${this.language}`,
+      `artistPage:media-v2:${this.language}`,
       CACHE_DURATION.page
     );
   }
@@ -202,7 +202,7 @@ export class SanityDataService {
     return this.fetch<ArticlePageResult | null>(
       QueryBuilder.articlePage(this.language),
       options,
-      `articlePage:${this.language}`,
+      `articlePage:media-v2:${this.language}`,
       CACHE_DURATION.page
     );
   }
@@ -211,7 +211,7 @@ export class SanityDataService {
     return this.fetch<SponsorPageResult | null>(
       QueryBuilder.sponsorPage(this.language),
       options,
-      `sponsorPage:${this.language}`,
+      `sponsorPage:media-v2:${this.language}`,
       CACHE_DURATION.page
     );
   }
@@ -222,7 +222,7 @@ export class SanityDataService {
     const result = await this.fetch<ArticleResult | null>(
       QueryBuilder.articleBySlug(slug, this.language),
       options,
-      `article:${slug}:${this.language}`,
+      `article:media-v2:${slug}:${this.language}`,
       CACHE_DURATION.articles
     );
     if (isDevelopment) console.log('[DataService] Article query result:', result ? 'Found' : 'Not found');
@@ -235,9 +235,9 @@ export class SanityDataService {
 
   async getPublishedArticles(options: QueryOptions = {}) {
     return this.fetch<ArticleResult[]>(
-      QueryBuilder.publishedArticles(),
+      QueryBuilder.publishedArticles(this.language),
       options,
-      'articles:published',
+      `articles:media-v2:published:${this.language}`,
       CACHE_DURATION.articles
     );
   }
@@ -247,7 +247,7 @@ export class SanityDataService {
     return this.fetch<ArtistResult | null>(
       QueryBuilder.artistBySlug(slug, this.language),
       options,
-      `artist:${slug}:${this.language}`,
+      `artist:media-v2:${slug}:${this.language}`,
       CACHE_DURATION.artists
     );
   }
@@ -262,7 +262,7 @@ export class SanityDataService {
     const result = await this.fetch<EventResult | null>(
       QueryBuilder.eventBySlug(slug, this.language),
       options,
-      `event:${slug}:${this.language}`,
+      `event:media-v2:${slug}:${this.language}`,
       CACHE_DURATION.events
     );
     if (isDevelopment) console.log('[DataService] Event query result:', result ? 'Found' : 'Not found');
@@ -273,7 +273,7 @@ export class SanityDataService {
     return this.fetch<EventResult[]>(
       QueryBuilder.programFilterData(this.language),
       options,
-      `programFilterData:${this.language}`,
+      `programFilterData:media-v2:${this.language}`,
       CACHE_DURATION.events
     );
   }
@@ -301,10 +301,7 @@ export class SanityDataService {
 }
 
 // Create a request-aware data service for published content.
-export function createDataService(request?: Request): SanityDataService {
-  // Detect language from request
-  const language = detectLanguage(request);
-
+export function createDataService(request?: Request, language = detectLanguage(request)): SanityDataService {
   return new SanityDataService({
     perspective: 'published',
     useCdn: true,

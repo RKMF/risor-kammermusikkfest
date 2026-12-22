@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import DynamicComponent from './DynamicComponent.astro';
 import { createDataService } from '../lib/sanity/dataService.js';
 import { getHomepageCacheMaxAge } from '../lib/homepageScheduling.js';
-import { getMultilingualContent } from '../lib/utils/language.js';
+import { getContentFallbackLang, getMultilingualContent } from '../lib/utils/language.js';
 import type { HomepageResult } from '../lib/sanity/queries';
 import { stegaClean } from '@sanity/client/stega';
 
@@ -83,7 +83,7 @@ const slugEn = slugEnValue ? stegaClean(slugEnValue) : undefined;
   slugEn={slugEn}
   frontpage
   seo={homepage?.seo}
-  image={homepage?.image?.image}
+  image={homepage?.image}
   ogType="website"
 >
   <div class="stack page-layout" style="--space: var(--space-xl)">
@@ -104,7 +104,7 @@ const slugEn = slugEnValue ? stegaClean(slugEnValue) : undefined;
 
     {/* PageBuilder content - rendered below hero */}
     {visibleContent && Array.isArray(visibleContent) && visibleContent.length > 0 && (
-      <div class="homepage-content">
+      <div class="homepage-content" lang={getContentFallbackLang(homepage ?? undefined, 'content', content, language)}>
         {visibleContent.map((block) => (
           <DynamicComponent block={block} />
         ))}

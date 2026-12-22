@@ -1,8 +1,9 @@
 ---
+import { buildDocumentImageSelection } from '../lib/sanity/queryBuilder.js';
 import { cachedSanityFetch } from '../lib/sanity/cachedFetch.js';
 import { createMultilingualField, detectLanguage } from "../lib/utils/language.js";
 import { formatDateForLanguage } from '../lib/utils/dates';
-import { getOptimizedImageUrl, getResponsiveImageSet, IMAGE_QUALITY } from '../lib/sanityImage';
+import { getCardImageAlt, getOptimizedImageUrl, getResponsiveImageSet, IMAGE_QUALITY } from '../lib/sanityImage';
 import ScrollNavigation from './ScrollNavigation.astro';
 import { stegaClean } from '@sanity/client/stega';
 
@@ -68,39 +69,12 @@ if (articleRefs.length > 0) {
     excerpt_no,
     excerpt_en,
     ${createMultilingualField('excerpt', currentLanguage)},
-    "image": {
-      "image": image{
-        asset->{
-          _id,
-          url,
-          metadata {
-            dimensions {
-              width,
-              height,
-              aspectRatio
-            },
-            lqip,
-            palette {
-              dominant {
-                background,
-                foreground
-              }
-            }
-          }
-        },
-        hotspot,
-        crop
-      },
-      "alt": coalesce(imageAlt_no, imageAlt_en, image.alt),
-      "credit": ${currentLanguage === 'en'
-        ? 'coalesce(imageCredit_en, imageCredit_no)'
-        : 'coalesce(imageCredit_no, imageCredit_en)'}
-    },
+    ${buildDocumentImageSelection(currentLanguage)},
     publishedAt,
     publishingStatus,
     scheduledPeriod
   }`
-  articleData = await cachedSanityFetch('article-scroll', ARTICLE_QUERY, { articleIds: articleRefs })
+  articleData = await cachedSanityFetch(`article-scroll:media-v2:${currentLanguage}`, ARTICLE_QUERY, { articleIds: articleRefs })
   articleData.sort((a: any, b: any) => (itemOrder.get(a._id) ?? Infinity) - (itemOrder.get(b._id) ?? Infinity))
 }
 
@@ -173,7 +147,7 @@ const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
                       src={getOptimizedImageUrl(article.image.image, 320, 180, IMAGE_QUALITY.CARD)}
                       srcset={getResponsiveImageSet(article.image.image, [320, 640, 960], 16/9, IMAGE_QUALITY.CARD)}
                       sizes="(min-width: 1000px) 50ch, (min-width: 700px) 40ch, min(100%, 350px)"
-                      alt={stegaClean(article.image.alt || articleTitle)}
+                      {...getCardImageAlt(article.image)}
                       width="320"
                       height="180"
                       loading="lazy"

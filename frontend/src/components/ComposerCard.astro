@@ -1,5 +1,5 @@
 ---
-import { IMAGE_QUALITY, getOptimizedImageUrl, getResponsiveImageSet } from '../lib/sanityImage';
+import { IMAGE_QUALITY, getCardImageAlt, getOptimizedImageUrl, getResponsiveImageSet } from '../lib/sanityImage';
 import { stegaClean } from '@sanity/client/stega';
 import type { ComposerReference } from '../lib/sanity/queries';
 import PortableText from './PortableText.astro';
@@ -38,7 +38,7 @@ const dialogId = `composer-dialog-${composer._id}`;
       src={getOptimizedImageUrl(composer.image.image, width, height, IMAGE_QUALITY.CARD)}
       srcset={getResponsiveImageSet(composer.image.image, [320, 480, 640], aspectRatio, IMAGE_QUALITY.CARD)}
       sizes="320px"
-      alt={stegaClean(composer.image.alt) || composerName}
+      {...getCardImageAlt(composer.image)}
       width={width.toString()}
       height={height.toString()}
       loading="lazy"

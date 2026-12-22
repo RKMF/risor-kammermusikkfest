@@ -933,7 +933,7 @@ export const event = defineType({
       hidden: ({ document }) =>
         isPerShowingTicketing(document as Record<string, any> | undefined) || document?.ticketType !== 'button',
     }),
-    ...multilingualImageFields('image'),
+    ...multilingualImageFields('image', { usedInCards: true }),
 
     // NORSK INNHOLD
     defineField({

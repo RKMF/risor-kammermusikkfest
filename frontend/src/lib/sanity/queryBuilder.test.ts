@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { QueryBuilder } from './queryBuilder';
+import { getCardImageAlt } from '../sanityImage';
 
 function queryText(value: unknown) {
   return String(value);
@@ -50,5 +51,33 @@ describe('QueryBuilder program queries', () => {
     expect(query).toContain('"title": coalesce(title_en, title_no, title)');
     expect(query).toContain('"excerpt": coalesce(excerpt_en, excerpt_no, excerpt)');
     expect(query).toContain('"title": coalesce(title_display_en, title_display_no, title_display)');
+  });
+});
+
+describe('Localized image projections', () => {
+  it.each([
+    ['en', 'no', 'nb'],
+    ['no', 'en', 'en'],
+  ] as const)('uses %s image text and keeps %s as a fallback', (language, fallback, fallbackLang) => {
+    const queries = [
+      QueryBuilder.eventBySlug('event', language),
+      QueryBuilder.artistBySlug('artist', language),
+      QueryBuilder.articleBySlug('article', language),
+      QueryBuilder.programFilterData(language),
+      QueryBuilder.homepage(language),
+    ];
+
+    for (const { query } of queries) {
+      expect(query).toContain('"cardDecorative": imageCardDecorative == true');
+      expect(query).toContain(`"alt": select(imageDecorative == true => "", coalesce(imageAlt_${language}, imageAlt_${fallback}, image.alt))`);
+      expect(query).toContain(`defined(imageAlt_${fallback}) => "${fallbackLang}"`);
+      expect(query).toContain(`"credit": coalesce(imageCredit_${language}, imageCredit_${fallback})`);
+    }
+  });
+
+  it('keeps the description on the main image when the card thumbnail is decorative', () => {
+    const image = { alt: 'Portrett av artisten', altLang: 'nb', cardDecorative: true } as const;
+    expect(getCardImageAlt(image)).toEqual({ alt: '', lang: undefined });
+    expect(getCardImageAlt(image, false)).toEqual({ alt: 'Portrett av artisten', lang: 'nb' });
   });
 });

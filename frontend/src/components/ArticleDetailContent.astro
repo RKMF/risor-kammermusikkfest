@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import DynamicComponent from '../components/DynamicComponent.astro';
 import HeaderImage from '../components/HeaderImage.astro';
 import ArticleSchema from '../components/structured-data/ArticleSchema.astro';
-import { getMultilingualContent } from '../lib/utils/language.js';
+import { getContentFallbackLang, getMultilingualContent } from '../lib/utils/language.js';
 import { IMAGE_QUALITY } from '../lib/sanityImage';
 import { stegaClean } from '@sanity/client/stega';
 
@@ -36,7 +36,7 @@ const content = getMultilingualContent(article, language) || article[config.cont
   slugNo={article.slug_no?.current}
   slugEn={article.slug_en?.current}
   seo={article.seo}
-  image={article.image?.image}
+  image={article.image}
   ogType="article"
   publishedDate={article._createdAt}
   modifiedDate={article._updatedAt}
@@ -56,8 +56,10 @@ const content = getMultilingualContent(article, language) || article[config.cont
       <section class="article-image">
         <HeaderImage
           image={article.image.image}
-          alt={stegaClean(article.image.alt || article.title || '')}
+          alt={stegaClean(article.image.alt ?? '')}
+          altLang={article.image.altLang ?? undefined}
           credit={article.image.credit ? stegaClean(article.image.credit) : undefined}
+          creditLang={article.image.creditLang ?? undefined}
           aspectRatio="4:3"
           loading="eager"
           quality={IMAGE_QUALITY.CARD}
@@ -67,8 +69,8 @@ const content = getMultilingualContent(article, language) || article[config.cont
     )}
 
     {content && Array.isArray(content) && (
-      <section class="pagebuilder-content">
-        <h2 class="sr-only">{config.screenReaderText}</h2>
+      <section class="pagebuilder-content" lang={getContentFallbackLang(article, 'content', content, language)}>
+        <h2 class="sr-only" lang={language === 'no' ? 'nb' : 'en'}>{config.screenReaderText}</h2>
         {content.map((block) => (
           <DynamicComponent block={block} />
         ))}

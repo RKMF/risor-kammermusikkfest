@@ -168,7 +168,7 @@ export const artist = defineType({
         input: createMirrorPortableTextInput('content_no'),
       },
     }),
-    ...multilingualImageFields('image'),
+    ...multilingualImageFields('image', { usedInCards: true }),
     ...publishingFields('publishing', 'artisten'),
     defineField({
       name: 'events',

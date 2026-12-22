@@ -12,7 +12,9 @@ import {
 interface Props {
   image: ProjectedSanityImage;
   alt: string;
+  altLang?: 'nb' | 'en';
   credit?: string;
+  creditLang?: 'nb' | 'en';
   aspectRatio?: '4:3' | '16:9' | number;
   className?: string;
   loading?: 'lazy' | 'eager';
@@ -26,7 +28,9 @@ interface Props {
 const {
   image,
   alt,
+  altLang,
   credit,
+  creditLang,
   aspectRatio = '4:3',
   className = '',
   loading = 'eager',
@@ -92,6 +96,7 @@ const fetchPriority = loading === 'eager' ? 'high' : 'auto';
       src={fallbackUrl || ''}
       srcset={responsiveSrcset}
       alt={alt}
+      lang={altLang}
       width={fallbackWidth}
       height={fallbackHeight}
       loading={loading}
@@ -109,7 +114,7 @@ const fetchPriority = loading === 'eager' ? 'high' : 'auto';
 
   {credit && (
     <figcaption class="image-caption">
-      <small class="credit-text">{credit}</small>
+      <small class="credit-text" lang={creditLang}>{credit}</small>
     </figcaption>
   )}
 </figure>

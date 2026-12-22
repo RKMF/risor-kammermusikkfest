@@ -41,8 +41,12 @@ export interface ProjectedSanityImage {
  */
 export interface SanityImageObject {
   image?: ProjectedSanityImage;
-  alt?: string;
-  credit?: string;
+  alt?: string | null;
+  altLang?: 'nb' | 'en' | null;
+  shareAlt?: string | null;
+  cardDecorative?: boolean;
+  credit?: string | null;
+  creditLang?: 'nb' | 'en' | null;
 }
 
 /**

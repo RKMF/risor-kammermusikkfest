@@ -12,7 +12,7 @@
  * @see docs/MEDIA.md - Image optimization strategy
  */
 
-import { IMAGE_QUALITY, getOptimizedImageUrl, getResponsiveImageSet } from '../lib/sanityImage';
+import { IMAGE_QUALITY, getCardImageAlt, getOptimizedImageUrl, getResponsiveImageSet } from '../lib/sanityImage';
 import { stegaClean } from '@sanity/client/stega';
 import type { ArtistReference, ArtistResult } from '../lib/sanity/queries';
 import '../styles/artist-card.css';
@@ -67,7 +67,7 @@ function formatNameForCard(name: string): string {
         src={getOptimizedImageUrl(artist.image.image, width, height, IMAGE_QUALITY.CARD)}
         srcset={getResponsiveImageSet(artist.image.image, [320, 480, 640], aspectRatio, IMAGE_QUALITY.CARD)}
         sizes={imageSizes}
-        alt={stegaClean(artist.image.alt) || stegaClean(artist.name)}
+        {...getCardImageAlt(artist.image, !isDetailPage)}
         width={width.toString()}
         height={height.toString()}
         loading={isDetailPage ? "eager" : "lazy"}
@@ -93,6 +93,6 @@ function formatNameForCard(name: string): string {
     </div>
   </article>
   {isDetailPage && artist.image?.credit && (
-    <small class="artist-card-credit">{stegaClean(artist.image.credit)}</small>
+    <small class="artist-card-credit" lang={artist.image.creditLang ?? undefined}>{stegaClean(artist.image.credit)}</small>
   )}
 </div>

@@ -1,7 +1,7 @@
 ---
 import Layout from './Layout.astro';
 import DynamicComponent from '../components/DynamicComponent.astro';
-import { getMultilingualContent, detectLanguage, type BilingualDocument } from '../lib/utils/language.js';
+import { getContentFallbackLang, getMultilingualContent, detectLanguage, type BilingualDocument } from '../lib/utils/language.js';
 import { stegaClean } from '@sanity/client/stega';
 import type { PageBuilder } from '../../sanity/sanity.types';
 
@@ -50,7 +50,7 @@ function getSlugValue(slug: PageDocument['slug_no'] | PageDocument['slug_en']): 
 
 // Resolve SEO data: explicit prop > pageDocument.seo
 const resolvedSeo = seo || pageDocument?.seo;
-const resolvedImage = image || pageDocument?.image?.image || pageDocument?.image;
+const resolvedImage = image || pageDocument?.image;
 
 // Detect language from URL to use correct content
 const language = detectLanguage(Astro.request);
@@ -94,7 +94,7 @@ const cleanTitle = stegaClean(title);
 
     <!-- Page content from schema -->
     {content && Array.isArray(content) && content.length > 0 && (
-      <div class="stack page-content" style="--space: var(--space-l-xl)">
+      <div class="stack page-content" style="--space: var(--space-l-xl)" lang={pageContent?.length ? undefined : getContentFallbackLang(pageDocument ?? undefined, 'content', content, language)}>
         {content.map((block) => (
           <DynamicComponent block={block} />
         ))}

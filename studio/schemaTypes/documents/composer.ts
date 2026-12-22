@@ -57,7 +57,7 @@ export const composer = defineType({
         input: LoremIpsumInput,
       },
     }),
-    ...multilingualImageFields('image'),
+    ...multilingualImageFields('image', { usedInCards: true }),
   ],
   preview: {
     select: {
