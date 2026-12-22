@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { FieldDefinition } from 'sanity';
 import { multilingualImageFields, validateImageAlt } from './imageFields';
 
 describe('Image metadata in Studio', () => {
   it('hides both alt fields for a decorative image and keeps the credit fields visible', () => {
-    const fields = multilingualImageFields();
+    const fields: FieldDefinition[] = multilingualImageFields();
     const document = { _id: 'image-test', _type: 'artist', _rev: '1', _createdAt: '', _updatedAt: '' };
     const context = { parent: undefined, value: undefined, currentUser: null, path: [] };
 

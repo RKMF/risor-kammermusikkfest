@@ -44,9 +44,10 @@ export const imageComponent = defineType({
       type: 'string',
       description: 'Beskriv det bildet formidler, på samme språk som innholdsblokken.',
       hidden: ({ parent }) => parent?.decorative === true,
-      validation: (Rule) => Rule.custom((value, { parent }) =>
-        validateImageAlt(value, parent?.image, parent?.decorative)
-      ).warning(),
+      validation: (Rule) => Rule.custom((value, { parent }) => {
+        const block = parent as { image?: unknown; decorative?: boolean } | undefined;
+        return validateImageAlt(value, block?.image, block?.decorative);
+      }).warning(),
     }),
     defineField({
       name: 'caption',

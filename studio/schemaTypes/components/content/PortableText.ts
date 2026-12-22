@@ -83,9 +83,10 @@ export const portableText = defineType({
           title: 'Alternative text',
           description: 'Describe what the image conveys, in the language of the surrounding content.',
           hidden: ({ parent }) => parent?.decorative === true,
-          validation: (Rule) => Rule.custom((value, { parent }) =>
-            validateImageAlt(value, parent?.asset, parent?.decorative)
-          ).warning(),
+          validation: (Rule) => Rule.custom((value, { parent }) => {
+            const image = parent as { asset?: unknown; decorative?: boolean } | undefined;
+            return validateImageAlt(value, image?.asset, image?.decorative);
+          }).warning(),
         },
         {
           name: 'caption',
