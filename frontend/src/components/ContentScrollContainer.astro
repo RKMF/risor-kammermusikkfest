@@ -49,11 +49,17 @@ const cardFormatCss = {
 } satisfies Record<CardFormat, string>
 const defaultCardFormatCss = cardFormatCss[cardFormat]
 const currentLanguage = detectLanguage(Astro.request)
-const credit = stegaClean(
-  (currentLanguage === 'en'
-    ? rawCreditEn || rawCreditNo || rawCredit
-    : rawCreditNo || rawCreditEn || rawCredit) || '',
-)
+function resolveCredit(no?: string, en?: string, shared?: string): { text: string; lang?: 'en' | 'nb' } {
+  const preferred = currentLanguage === 'en' ? en : no
+  const fallback = currentLanguage === 'en' ? no : en
+  return {
+    text: stegaClean(preferred || fallback || shared || ''),
+    lang: preferred ? (currentLanguage === 'en' ? 'en' : 'nb')
+      : fallback ? (currentLanguage === 'en' ? 'nb' : 'en')
+      : undefined,
+  }
+}
+const credit = resolveCredit(rawCreditNo, rawCreditEn, rawCredit)
 
 // CSS classes
 const scrollbarClass = showScrollbar ? '' : 'hide-scrollbar'
@@ -87,20 +93,17 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
           // Handle imageComponent items with inline rendering
           if (item._type === 'imageComponent' && item.image) {
             const imageSource = item.image
-            const imageAlt = stegaClean(item.alt || '')
-            const imageCredit = stegaClean(
-              (currentLanguage === 'en'
-                ? item.credit_en || item.credit_no || item.credit
-                : item.credit_no || item.credit_en || item.credit) || '',
-            )
+            const imageCredit = resolveCredit(item.credit_no, item.credit_en, item.credit)
 
             return (
               <li class="scroll-item" style={`--content-scroll-card-ratio: ${itemFormatCss}`}>
                 {imageSource ? (
                   <Image
                     image={imageSource}
-                    alt={imageAlt}
-                    credit={imageCredit}
+                    alt={item.alt}
+                    decorative={item.decorative}
+                    credit={imageCredit.text}
+                    creditLang={imageCredit.lang}
                     size="small"
                     aspectRatio={itemFormat}
                     loading="lazy"
@@ -126,7 +129,7 @@ const sanityAttributes = _key ? { 'data-sanity': `${_type}.${_key}` } : {}
       </ul>
     </div>
   </div>
-  {credit && <p class="content-scroll-credit">{credit}</p>}
+  {credit.text && <p class="content-scroll-credit" lang={credit.lang}>{credit.text}</p>}
   <ScrollNavigation size="medium" ariaLabel={title ? `Bla i ${title.toLowerCase()}` : 'Bla i innhold'} />
 </section>
 

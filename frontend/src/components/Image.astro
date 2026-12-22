@@ -31,7 +31,9 @@ import {
 /** Direct props structure (when component is used directly) */
 interface DirectImageProps {
   image: ProjectedSanityImage;
-  alt: string;
+  alt?: string | null;
+  decorative?: boolean;
+  creditLang?: 'nb' | 'en';
   caption?: string;
   credit?: string;
   alignment?: 'left' | 'center' | 'right';
@@ -52,7 +54,8 @@ interface DirectImageProps {
 interface ImageComponentProps {
   image: {
     image: ProjectedSanityImage;
-    alt?: string;
+    alt?: string | null;
+    decorative?: boolean;
     caption?: string;
     credit?: string;
   };
@@ -76,7 +79,9 @@ function isImageComponent(props: Props): props is ImageComponentProps {
 // Extract props with type safety
 const props = Astro.props;
 const image = isImageComponent(props) ? props.image.image : props.image;
-const alt = isImageComponent(props) ? (props.image.alt || '') : props.alt;
+const imageContent = isImageComponent(props) ? props.image : props;
+const alt = imageContent.decorative === true ? '' : stegaClean(imageContent.alt ?? '');
+const creditLang = 'creditLang' in props ? props.creditLang : undefined;
 const caption = isImageComponent(props) ? props.image.caption : props.caption;
 const credit = isImageComponent(props) ? props.image.credit : props.credit;
 const alignment = props.alignment || 'center';
@@ -223,7 +228,7 @@ const fetchPriority = priority ? 'high' : 'auto';
   {(caption || credit) && (
     <figcaption class="image-caption">
       {caption && <span class="caption-text">{caption}</span>}
-      {credit && <small class="credit-text">{credit}</small>}
+      {credit && <small class="credit-text" lang={creditLang}>{credit}</small>}
     </figcaption>
   )}
 </figure>

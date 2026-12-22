@@ -1,7 +1,8 @@
 import { defineType, defineArrayMember } from 'sanity';
 import { DocumentTextIcon } from '@sanity/icons/DocumentText';
 
-import { componentValidation, componentSpecificValidation } from '../../shared/validation';
+import { componentValidation } from '../../shared/validation';
+import { decorativeImageField, validateImageAlt } from '../../shared/imageFields';
 import type {
   PortableTextData,
   PortableTextBlock,
@@ -75,18 +76,28 @@ export const portableText = defineType({
         hotspot: true,
       },
       fields: [
+        decorativeImageField(),
         {
           name: 'alt',
           type: 'string',
           title: 'Alternative text',
-          description: 'Important for SEO and accessibility.',
-          validation: componentSpecificValidation.imageAlt,
+          description: 'Describe what the image conveys, in the language of the surrounding content.',
+          hidden: ({ parent }) => parent?.decorative === true,
+          validation: (Rule) => Rule.custom((value, { parent }) =>
+            validateImageAlt(value, parent?.asset, parent?.decorative)
+          ).warning(),
         },
         {
           name: 'caption',
           type: 'string',
           title: 'Caption',
           description: 'Optional caption to display below the image.',
+        },
+        {
+          name: 'credit',
+          type: 'string',
+          title: 'Kreditering',
+          description: 'Godkjent fotokreditering som vises sammen med bildet.',
         },
       ],
     }),

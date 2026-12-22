@@ -4,11 +4,22 @@ import { ImageIcon } from '@sanity/icons/Image';
 import { componentValidation, componentSpecificValidation, seoValidation } from './validation';
 import type { ValidationRule, SchemaGroup } from './types';
 
+export const decorativeImageField = (name = 'decorative') => defineField({
+  name,
+  title: 'Dekorativt bilde',
+  type: 'boolean',
+  description: 'Velg dette når bildet ikke gir informasjon i denne sammenhengen. Kreditering vises fortsatt.',
+});
+
+export const validateImageAlt = (value: unknown, image: unknown, decorative: unknown) =>
+  !image || decorative === true || (typeof value === 'string' && Boolean(value.trim())) ||
+  'Fyll ut alt-tekst, eller merk bildet som dekorativt.';
+
 /**
  * Reusable multilingual image fields for documents
  * Provides consistent image handling across all document types
  */
-export const multilingualImageFields = (fieldNamePrefix = 'image') => {
+export const multilingualImageFields = (fieldNamePrefix = 'image', { usedInCards = false } = {}) => {
   const isRequired = fieldNamePrefix === 'featuredImage';
   const title = fieldNamePrefix === 'featuredImage' ? 'Bilde' : 'Hovedbilde';
 
@@ -51,6 +62,24 @@ export const multilingualImageFields = (fieldNamePrefix = 'image') => {
       group: 'image',
       fieldset: 'imageCredit',
     }),
+    ...(!isRequired ? [
+      {
+        ...decorativeImageField(`${fieldNamePrefix}Decorative`),
+        group: 'image',
+        fieldset: 'altText',
+      },
+    ] : []),
+    ...(usedInCards ? [
+      defineField({
+        name: `${fieldNamePrefix}CardDecorative`,
+        title: 'Dekorativt i kort',
+        type: 'boolean',
+        description: 'Bruk tom alt-tekst i kort når miniatyrbildet ikke tilfører informasjon. Hovedbildet beholder beskrivelsen.',
+        hidden: ({ document }) => document?.[`${fieldNamePrefix}Decorative`] === true,
+        group: 'image',
+        fieldset: 'altText',
+      }),
+    ] : []),
     defineField({
       name: `${fieldNamePrefix}Alt_no`,
       title: 'Alt-tekst (norsk)',
@@ -58,7 +87,10 @@ export const multilingualImageFields = (fieldNamePrefix = 'image') => {
       description: 'Beskriv bildet for tilgjengelighet på norsk',
       group: 'image',
       fieldset: 'altText',
-      validation: componentSpecificValidation.imageAlt,
+      hidden: ({ document }) => document?.[`${fieldNamePrefix}Decorative`] === true,
+      validation: (Rule) => Rule.custom((value, { document }) =>
+        validateImageAlt(value, document?.[fieldNamePrefix], document?.[`${fieldNamePrefix}Decorative`])
+      ).warning(),
     }),
     defineField({
       name: `${fieldNamePrefix}Alt_en`,
@@ -67,7 +99,10 @@ export const multilingualImageFields = (fieldNamePrefix = 'image') => {
       description: 'Describe the image for accessibility in English',
       group: 'image',
       fieldset: 'altText',
-      validation: componentSpecificValidation.imageAlt,
+      hidden: ({ document }) => document?.[`${fieldNamePrefix}Decorative`] === true,
+      validation: (Rule) => Rule.custom((value, { document }) =>
+        validateImageAlt(value, document?.[fieldNamePrefix], document?.[`${fieldNamePrefix}Decorative`])
+      ).warning(),
     }),
   ];
 };

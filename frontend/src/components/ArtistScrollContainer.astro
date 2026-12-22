@@ -1,4 +1,5 @@
 ---
+import { buildDocumentImageSelection } from '../lib/sanity/queryBuilder.js';
 import { cachedSanityFetch } from '../lib/sanity/cachedFetch.js';
 import ArtistCard from './ArtistCard.astro';
 import ScrollNavigation from './ScrollNavigation.astro';
@@ -49,36 +50,7 @@ if (artistRefs.length > 0) {
     instrument_en,
     ${createMultilingualField('instrument', currentLanguage)},
     country,
-    "image": {
-      "image": image{
-        asset->{
-          _id,
-          url,
-          metadata {
-            dimensions {
-              width,
-              height,
-              aspectRatio
-            },
-            lqip,
-            palette {
-              dominant {
-                background,
-                foreground
-              }
-            }
-          }
-        },
-        hotspot,
-        crop
-      },
-      "alt": ${currentLanguage === 'en'
-        ? 'coalesce(imageAlt_en, imageAlt_no, image.alt)'
-        : 'coalesce(imageAlt_no, imageAlt_en, image.alt)'},
-      "credit": ${currentLanguage === 'en'
-        ? 'coalesce(imageCredit_en, imageCredit_no)'
-        : 'coalesce(imageCredit_no, imageCredit_en)'}
-    },
+    ${buildDocumentImageSelection(currentLanguage)},
     publishingStatus,
     scheduledPeriod,
     instagram,
@@ -90,7 +62,7 @@ if (artistRefs.length > 0) {
     instagramUrl,
     seo
   }`
-  artistData = await cachedSanityFetch(`artist-scroll-${currentLanguage}`, ARTIST_QUERY, { artistIds: artistRefs })
+  artistData = await cachedSanityFetch(`artist-scroll:media-v2:${currentLanguage}`, ARTIST_QUERY, { artistIds: artistRefs })
   artistData.sort((a: any, b: any) => (itemOrder.get(a._id) ?? Infinity) - (itemOrder.get(b._id) ?? Infinity))
 }
 

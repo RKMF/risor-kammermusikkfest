@@ -2,7 +2,7 @@
 import ContentPageLayout from '../layouts/ContentPageLayout.astro';
 import { createDataService } from '../lib/sanity/dataService.js';
 import { formatDateForLanguage } from '../lib/utils/dates';
-import { getOptimizedImageUrl, getResponsiveImageSet, IMAGE_QUALITY } from '../lib/sanityImage';
+import { getCardImageAlt, getOptimizedImageUrl, getResponsiveImageSet, IMAGE_QUALITY } from '../lib/sanityImage';
 import { stegaClean } from '@sanity/client/stega';
 
 interface Props {
@@ -70,7 +70,7 @@ const hasArticles = articles.length > 0;
                 src={getOptimizedImageUrl(article.image.image, 320, 180, IMAGE_QUALITY.CARD)}
                 srcset={getResponsiveImageSet(article.image.image, [320, 640, 960], 16/9, IMAGE_QUALITY.CARD)}
                 sizes="(min-width: 1000px) 50ch, (min-width: 700px) 40ch, min(100%, 350px)"
-                alt={stegaClean(article.image.alt || article.title)}
+                {...getCardImageAlt(article.image)}
                 width="320"
                 height="180"
                 loading="lazy"

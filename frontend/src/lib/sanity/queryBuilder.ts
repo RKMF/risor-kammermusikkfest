@@ -73,6 +73,7 @@ const IMAGE_COMPONENT = `
       crop
     },
     "alt": alt,
+    decorative,
     "caption": caption,
     "credit": credit,
     credit_no,
@@ -153,13 +154,14 @@ const COUNTDOWN_COMPONENT = `
     ...
   }`
 
-function buildImageCreditField(language: Language = 'no'): string {
-  return language === 'en'
-    ? '"credit": coalesce(imageCredit_en, imageCredit_no)'
-    : '"credit": coalesce(imageCredit_no, imageCredit_en)'
-}
-
-function buildEventImageSelection(language: Language = 'no'): string {
+export function buildDocumentImageSelection(language: Language): string {
+  const fallback = language === 'en' ? 'no' : 'en'
+  const preferredLang = language === 'no' ? 'nb' : 'en'
+  const fallbackLang = fallback === 'no' ? 'nb' : 'en'
+  const preferredAlt = `imageAlt_${language}`
+  const fallbackAlt = `imageAlt_${fallback}`
+  const preferredCredit = `imageCredit_${language}`
+  const fallbackCredit = `imageCredit_${fallback}`
   return `
   "image": {
     "image": image{
@@ -184,72 +186,19 @@ function buildEventImageSelection(language: Language = 'no'): string {
       hotspot,
       crop
     },
-    "alt": coalesce(imageAlt_no, imageAlt_en, image.alt),
-    ${buildImageCreditField(language)}
-  }
-`
-}
-
-function buildArtistImageSelection(language: Language = 'no'): string {
-  return `
-  "image": {
-    "image": image{
-      asset->{
-        _id,
-        url,
-        metadata {
-          dimensions {
-            width,
-            height,
-            aspectRatio
-          },
-          lqip,
-          palette {
-            dominant {
-              background,
-              foreground
-            }
-          }
-        }
-      },
-      hotspot,
-      crop
-    },
-    "alt": ${language === 'en'
-      ? 'coalesce(imageAlt_en, imageAlt_no, image.alt)'
-      : 'coalesce(imageAlt_no, imageAlt_en, image.alt)'},
-    ${buildImageCreditField(language)}
-  }
-`
-}
-
-function buildArticleImageSelection(language: Language = 'no'): string {
-  return `
-  "image": {
-    "image": image{
-      asset->{
-        _id,
-        url,
-        metadata {
-          dimensions {
-            width,
-            height,
-            aspectRatio
-          },
-          lqip,
-          palette {
-            dominant {
-              background,
-              foreground
-            }
-          }
-        }
-      },
-      hotspot,
-      crop
-    },
-    "alt": coalesce(imageAlt_no, imageAlt_en, image.alt),
-    ${buildImageCreditField(language)}
+    "cardDecorative": imageCardDecorative == true,
+    "alt": select(imageDecorative == true => "", coalesce(${preferredAlt}, ${fallbackAlt}, image.alt)),
+    "altLang": select(
+      imageDecorative == true => null,
+      defined(${preferredAlt}) => "${preferredLang}",
+      defined(${fallbackAlt}) => "${fallbackLang}"
+    ),
+    "shareAlt": coalesce(${preferredAlt}, image.alt),
+    "credit": coalesce(${preferredCredit}, ${fallbackCredit}),
+    "creditLang": select(
+      defined(${preferredCredit}) => "${preferredLang}",
+      defined(${fallbackCredit}) => "${fallbackLang}"
+    )
   }
 `
 }
@@ -379,7 +328,7 @@ function buildEventCardFields(language: Language = 'no'): string {
     excerpt_no,
     excerpt_en,
     ${createMultilingualField('excerpt', language)},
-    ${buildEventImageSelection(language)},
+    ${buildDocumentImageSelection(language)},
     ${buildTopLevelEventShowingsSelection(language)},
     ${buildEventOccurrencesSelection(language)},
     ${buildEventDateSelection(language)},
@@ -415,7 +364,7 @@ function buildArtistScrollCardFields(language: Language = 'no'): string {
     instrument_en,
     ${createMultilingualField('instrument', language)},
     country,
-    ${buildArtistImageSelection(language)},
+    ${buildDocumentImageSelection(language)},
     publishingStatus,
     scheduledPeriod,
     instagram,
@@ -442,7 +391,7 @@ function buildArticleScrollCardFields(language: Language = 'no'): string {
     excerpt_no,
     excerpt_en,
     ${createMultilingualField('excerpt', language)},
-    ${buildArticleImageSelection(language)},
+    ${buildDocumentImageSelection(language)},
     publishedAt,
     publishingStatus,
     scheduledPeriod
@@ -455,32 +404,7 @@ function buildComposerScrollCardFields(language: Language = 'no'): string {
     name,
     description_no,
     description_en,
-    "image": {
-      "image": image{
-        asset->{
-          _id,
-          url,
-          metadata {
-            dimensions {
-              width,
-              height,
-              aspectRatio
-            },
-            lqip,
-            palette {
-              dominant {
-                background,
-                foreground
-              }
-            }
-          }
-        },
-        hotspot,
-        crop
-      },
-      "alt": coalesce(imageAlt_no, imageAlt_en, image.alt),
-      ${buildImageCreditField(language)}
-    }
+    ${buildDocumentImageSelection(language)}
   `
 }
 
@@ -618,7 +542,7 @@ const buildEventBaseFields = (language: Language = 'no'): string => `
   description_no,
   description_en,
   ${createMultilingualField('description', language)},
-  ${buildEventImageSelection(language)},
+  ${buildDocumentImageSelection(language)},
   ${buildTopLevelEventShowingsSelection(language)},
   ${buildEventOccurrencesSelection(language)},
   ${buildEventDateSelection(language)},
@@ -630,7 +554,7 @@ const buildEventBaseFields = (language: Language = 'no'): string => `
     _id,
     name,
     "slug": slug.current,
-    ${buildArtistImageSelection(language)},
+    ${buildDocumentImageSelection(language)},
     instrument_no,
     instrument_en,
     ${createMultilingualField('instrument', language)},
@@ -641,7 +565,7 @@ const buildEventBaseFields = (language: Language = 'no'): string => `
     name,
     description_no,
     description_en,
-    ${buildArtistImageSelection(language)}
+    ${buildDocumentImageSelection(language)}
   },
   ticketingMode,
   ticketType,
@@ -692,7 +616,7 @@ const buildArtistBaseFields = (language: Language = 'no'): string => `
   instrument_en,
   ${createMultilingualField('instrument', language)},
   country,
-  ${buildArtistImageSelection(language)},
+  ${buildDocumentImageSelection(language)},
   "slug": slug.current,
   "slug_no": slug,
   "slug_en": slug,
@@ -723,7 +647,7 @@ const buildArticleBaseFields = (language: Language = 'no'): string => `
   slug_en,
   "slug": coalesce(slug_no.current, slug_en.current, slug.current),
   ${createMultilingualField('excerpt', language)},
-  ${buildArticleImageSelection(language)},
+  ${buildDocumentImageSelection(language)},
   publishingStatus,
   scheduledPeriod,
   publishedAt,
@@ -825,6 +749,7 @@ const buildPageBySlugQuery = (language: Language = 'no') => defineQuery(`*[_type
   ${buildSlugProjection(language)},
   "slug_no": slug_no.current,
   "slug_en": slug_en.current,
+  ${buildDocumentImageSelection(language)},
   publishingStatus,
   content_no[]{
     ${buildTopLevelPageContent(language)}

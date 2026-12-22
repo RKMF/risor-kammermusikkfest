@@ -234,3 +234,18 @@ export function getMultilingualContent(
 
   return undefined;
 }
+
+
+/** Mark existing localized content when it comes from the other language. */
+export function getContentFallbackLang(
+  document: BilingualDocument | undefined,
+  field: 'content' | 'extraContent' | 'description',
+  value: unknown,
+  language: Language
+): 'nb' | 'en' | undefined {
+  if (value == null || value === document?.[`${field}_${language}`]) return undefined;
+  const fallback = language === 'en' ? 'no' : 'en';
+  return value === document?.[`${field}_${fallback}`]
+    ? fallback === 'no' ? 'nb' : 'en'
+    : undefined;
+}

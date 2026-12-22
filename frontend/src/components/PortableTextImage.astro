@@ -1,0 +1,51 @@
+---
+import { stegaClean } from '@sanity/client/stega';
+import { getOptimizedImageUrl, getResponsiveSrcSet } from '../lib/sanityImage';
+
+interface Props {
+  node: {
+    asset?: { _ref?: string; _id?: string };
+    crop?: unknown;
+    hotspot?: unknown;
+    alt?: string;
+    decorative?: boolean;
+    caption?: string;
+    credit?: string;
+  };
+}
+
+const { node } = Astro.props;
+const src = node.asset ? getOptimizedImageUrl(node, 900) : null;
+const alt = node.decorative === true ? '' : stegaClean(node.alt ?? '');
+---
+
+{src && (
+  <figure>
+    <img
+      src={src}
+      srcset={getResponsiveSrcSet(node, [360, 600, 900, 1200])}
+      sizes="(max-width: 640px) 100vw, 65ch"
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+    />
+    {(node.caption || node.credit) && (
+      <figcaption>
+        {node.caption && <span>{node.caption}</span>}
+        {node.credit && <small class="credit-text">{node.credit}</small>}
+      </figcaption>
+    )}
+  </figure>
+)}
+
+<style>
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .credit-text {
+    display: block;
+  }
+</style>

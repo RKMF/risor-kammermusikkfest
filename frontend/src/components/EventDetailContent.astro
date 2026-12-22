@@ -18,7 +18,7 @@ import {
   getShowingDateTimeLabel,
 } from '../lib/eventOccurrences';
 import { resolveEventPageTicketDisplay } from '../lib/ticketDisplay';
-import { getMultilingualContent, getMultilingualValue, resolveSlugValue } from '../lib/utils/language.js';
+import { getContentFallbackLang, getMultilingualContent, getMultilingualValue, resolveSlugValue } from '../lib/utils/language.js';
 import { IMAGE_QUALITY } from '../lib/sanityImage';
 import { stegaClean } from '@sanity/client/stega';
 import type { ArtistReference, ComposerReference, EventResult } from '../lib/sanity/queries';
@@ -105,7 +105,7 @@ const spotifyItems = (event.spotifyItems || []).filter(
   slugNo={resolveSlugValue(event.slug_no)}
   slugEn={resolveSlugValue(event.slug_en)}
   seo={event.seo}
-  image={event.image?.image || event.image}
+  image={event.image}
   ogType="event"
 >
   <EventSchema event={event} lang={language} />
@@ -387,8 +387,10 @@ const spotifyItems = (event.spotifyItems || []).filter(
       {event.image?.image?.asset && (
         <HeaderImage
           image={event.image.image}
-          alt={stegaClean(event.image.alt || event.title || '')}
+          alt={stegaClean(event.image.alt ?? '')}
+          altLang={event.image.altLang ?? undefined}
           credit={event.image.credit ? stegaClean(event.image.credit) : undefined}
+          creditLang={event.image.creditLang ?? undefined}
           aspectRatio="4:3"
           loading="eager"
           quality={IMAGE_QUALITY.CARD}
@@ -400,9 +402,9 @@ const spotifyItems = (event.spotifyItems || []).filter(
         <div class="event-description">
           <h2 class="section-title">{config.aboutConcert}</h2>
           {Array.isArray(description) ? (
-            <PortableText value={description} className="description-text" />
+            <PortableText value={description} className="description-text" lang={getContentFallbackLang(eventFields, 'description', description, language)} />
           ) : (
-            <p class="description-text">{stegaClean(description)}</p>
+            <p class="description-text" lang={getContentFallbackLang(eventFields, 'description', description, language)}>{stegaClean(description)}</p>
           )}
         </div>
       )}
@@ -423,8 +425,8 @@ const spotifyItems = (event.spotifyItems || []).filter(
     )}
 
     {extraContent && Array.isArray(extraContent) && extraContent.length > 0 && (
-      <section class="pagebuilder-content">
-        <h2 class="sr-only">{config.additionalContent}</h2>
+      <section class="pagebuilder-content" lang={getContentFallbackLang(eventFields, 'extraContent', extraContent, language)}>
+        <h2 class="sr-only" lang={language === 'no' ? 'nb' : 'en'}>{config.additionalContent}</h2>
         {extraContent.map((block) => (
           <DynamicComponent block={block} />
         ))}

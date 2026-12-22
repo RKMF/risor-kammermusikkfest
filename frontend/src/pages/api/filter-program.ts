@@ -8,7 +8,7 @@ import {
   getProgramCardTimesText,
   getProgramCardVenueText,
 } from '../../lib/eventOccurrences';
-import type { EventResult, VenueObject } from '../../lib/sanity/queries';
+import type { EventResult, SanityImageObject, VenueObject } from '../../lib/sanity/queries';
 import { renderTicketDisplayHtml, resolveProgramCardTicketDisplay } from '../../lib/ticketDisplay';
 import { deriveAvailableVenues } from '../../lib/utils/programFilters';
 import {
@@ -26,7 +26,7 @@ import {
   getCORSHeaders,
   getSecurityHeaders
 } from '../../lib/security';
-import { getOptimizedImageUrl, getResponsiveImageSet, IMAGE_QUALITY } from '../../lib/sanityImage';
+import { getCardImageAlt, getOptimizedImageUrl, getResponsiveImageSet, IMAGE_QUALITY } from '../../lib/sanityImage';
 
 interface DateGroup {
   date: string;
@@ -184,11 +184,11 @@ function generateEventCardHtml(dayCard: EventDayCard, language: 'no' | 'en'): st
 
   // Image handling
   let imageHtml = '';
-  const eventImage = event.image as { image?: unknown; alt?: string } | undefined;
+  const eventImage = event.image as SanityImageObject | undefined;
   if (eventImage?.image) {
     const imageUrl = getOptimizedImageUrl(eventImage.image, 320, 180, IMAGE_QUALITY.CARD);
     const srcset = getResponsiveImageSet(eventImage.image, [320, 640, 960], 16/9, IMAGE_QUALITY.CARD);
-    const alt = escapeHtml(stegaClean(eventImage.alt) || title);
+    const { alt, lang: altLang } = getCardImageAlt(eventImage);
 
     if (imageUrl) {
       imageHtml = `
@@ -197,7 +197,7 @@ function generateEventCardHtml(dayCard: EventDayCard, language: 'no' | 'en'): st
             src="${imageUrl}"
             srcset="${srcset}"
             sizes="320px"
-            alt="${alt}"
+            alt="${escapeHtml(alt)}"${altLang ? ` lang="${escapeHtml(altLang)}"` : ''}
             width="320"
             height="180"
             loading="lazy"
@@ -309,13 +309,13 @@ export const GET: APIRoute = async ({ request, url }) => {
     }
 
     // Get and validate filters from URL
-    const language = (url.searchParams.get('lang') || 'no') as 'no' | 'en';
+    const language = url.searchParams.get('lang') === 'en' ? 'en' : 'no';
     const selectedDates = getValidatedSelectedDates(url.searchParams);
     const selectedVenues = getValidatedSelectedVenues(url.searchParams);
     const selections = { selectedDates, selectedVenues };
 
     // Create data service
-    const dataService = createDataService(request);
+    const dataService = createDataService(request, language);
 
     // Clear cache in development
     if (import.meta.env.DEV) {

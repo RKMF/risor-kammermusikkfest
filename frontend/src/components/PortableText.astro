@@ -1,4 +1,5 @@
 ---
+import PortableTextImage from './PortableTextImage.astro';
 import { PortableText } from 'astro-portabletext';
 import type { PortableTextBlock } from '@portabletext/types';
 
@@ -24,6 +25,7 @@ interface Props {
   content?: PortableTextBlock[];
   /** Additional CSS classes */
   className?: string;
+  lang?: 'nb' | 'en';
   /** Custom component renderers (merged with defaults) */
   components?: any;
   /** Optional Sanity field annotation for rendered markup */
@@ -44,9 +46,7 @@ const contentToRender = value || content || [];
 
 // Default components - can be overridden by parent
 const defaultComponents = {
-  types: {
-    // Custom types can be added here or passed via components prop
-  },
+  type: { image: PortableTextImage },
   marks: {
     // Custom link renderer for proper handling of openInNewTab
     link: ({ value, children }: any) => {
@@ -72,7 +72,13 @@ const defaultComponents = {
 
 // Merge custom components with defaults
 const components = customComponents
-  ? { ...defaultComponents, ...customComponents }
+  ? {
+      ...defaultComponents,
+      ...customComponents,
+      type: typeof customComponents.type === 'function'
+        ? customComponents.type
+        : { ...defaultComponents.type, ...customComponents.type },
+    }
   : defaultComponents;
 ---
 

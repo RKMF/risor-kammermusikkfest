@@ -3,6 +3,7 @@ import { DocumentIcon } from '@sanity/icons/Document';
 
 import { componentValidation, componentSpecificValidation } from '../../shared/validation';
 import type { ImageData, ComponentHTMLGenerator, ValidationRule } from '../../shared/types';
+import { decorativeImageField, validateImageAlt } from '../../shared/imageFields';
 import { isInsideContentScrollContainer, scrollCardFormatField } from './ScrollCardFormat';
 
 export const imageComponent = defineType({
@@ -36,12 +37,16 @@ export const imageComponent = defineType({
           return value ? true : 'Kreditering er påkrevd';
         }).warning('Kreditering bør fylles ut'),
     }),
+    decorativeImageField(),
     defineField({
       name: 'alt',
       title: 'Alt-tekst',
       type: 'string',
-      description: 'Beskriv bildet for tilgjengelighet og SEO.',
-      validation: componentSpecificValidation.imageAlt,
+      description: 'Beskriv det bildet formidler, på samme språk som innholdsblokken.',
+      hidden: ({ parent }) => parent?.decorative === true,
+      validation: (Rule) => Rule.custom((value, { parent }) =>
+        validateImageAlt(value, parent?.image, parent?.decorative)
+      ).warning(),
     }),
     defineField({
       name: 'caption',

@@ -6,7 +6,7 @@
  * Used in program page listings and filtered results. Links to full event page.
  */
 
-import { IMAGE_QUALITY, getOptimizedImageUrl, getResponsiveImageSet } from '../lib/sanityImage';
+import { IMAGE_QUALITY, getCardImageAlt, getOptimizedImageUrl, getResponsiveImageSet } from '../lib/sanityImage';
 import { resolveSlugValue } from '../lib/utils/language';
 import { stegaClean } from '@sanity/client/stega';
 import type { EventResult } from '../lib/sanity/queries';
@@ -65,7 +65,7 @@ const ticketDisplay = resolveProgramCardTicketDisplay(event, language, resolvedD
         src={getOptimizedImageUrl(event.image.image, 320, 180, IMAGE_QUALITY.CARD)}
         srcset={getResponsiveImageSet(event.image.image, [320, 640, 960], 16/9, IMAGE_QUALITY.CARD)}
         sizes="320px"
-        alt={stegaClean(event.image.alt || event.title || '')}
+        {...getCardImageAlt(event.image)}
         width="320"
         height="180"
         loading="lazy"

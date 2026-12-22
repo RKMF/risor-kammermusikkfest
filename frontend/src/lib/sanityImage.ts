@@ -11,7 +11,14 @@
  */
 
 import { createImageUrlBuilder, type SanityImageSource } from '@sanity/image-url'
+import { stegaClean } from '@sanity/client/stega'
+import type { SanityImageObject } from './sanity/queries'
 import { sanityClient } from './sanity/client'
+
+export function getCardImageAlt(image: SanityImageObject, isCard = true) {
+  if (isCard && image.cardDecorative) return { alt: '', lang: undefined }
+  return { alt: stegaClean(image.alt ?? ''), lang: image.altLang ?? undefined }
+}
 
 /**
  * Type guard to check if source is a wrapper object containing an image property

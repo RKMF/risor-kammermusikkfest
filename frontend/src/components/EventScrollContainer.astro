@@ -1,4 +1,5 @@
 ---
+import { buildDocumentImageSelection } from '../lib/sanity/queryBuilder.js';
 import { cachedSanityFetch } from '../lib/sanity/cachedFetch.js';
 import { createMultilingualField, detectLanguage } from "../lib/utils/language.js";
 import { sortEventsByMode } from '../lib/utils/eventOrdering';
@@ -59,34 +60,7 @@ if (eventRefs.length > 0) {
     excerpt_no,
     excerpt_en,
     ${createMultilingualField('excerpt', currentLanguage)},
-    "image": {
-      "image": image{
-        asset->{
-          _id,
-          url,
-          metadata {
-            dimensions {
-              width,
-              height,
-              aspectRatio
-            },
-            lqip,
-            palette {
-              dominant {
-                background,
-                foreground
-              }
-            }
-          }
-        },
-        hotspot,
-        crop
-      },
-      "alt": coalesce(imageAlt_no, imageAlt_en, image.alt),
-      "credit": ${currentLanguage === 'en'
-        ? 'coalesce(imageCredit_en, imageCredit_no)'
-        : 'coalesce(imageCredit_no, imageCredit_en)'}
-    },
+    ${buildDocumentImageSelection(currentLanguage)},
     showings[]{
       _key,
       eventDate->{
@@ -221,7 +195,7 @@ if (eventRefs.length > 0) {
     scheduledPeriod,
     seo
   }`
-  eventItems = await cachedSanityFetch('event-scroll', EVENT_QUERY, { eventIds: eventRefs })
+  eventItems = await cachedSanityFetch(`event-scroll:media-v2:${currentLanguage}`, EVENT_QUERY, { eventIds: eventRefs })
   eventItems.sort((a, b) => (itemOrder.get(a._id) ?? Infinity) - (itemOrder.get(b._id) ?? Infinity))
 }
 const programIndexLink = currentLanguage === 'no'

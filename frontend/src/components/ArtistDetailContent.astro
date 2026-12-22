@@ -4,7 +4,7 @@ import DynamicComponent from '../components/DynamicComponent.astro';
 import ArtistCard from '../components/ArtistCard.astro';
 import EventCard from '../components/EventCard.astro';
 import ScrollNavigation from '../components/ScrollNavigation.astro';
-import { getMultilingualContent, getMultilingualValue, resolveSlugValue } from '../lib/utils/language.js';
+import { getContentFallbackLang, getMultilingualContent, getMultilingualValue, resolveSlugValue } from '../lib/utils/language.js';
 import type { ArtistResult } from '../lib/sanity/queries';
 import { stegaClean } from '@sanity/client/stega';
 import '../styles/event-card-collection.css';
@@ -47,7 +47,7 @@ const excerpt = getMultilingualValue<string>(artist, 'excerpt', language);
   slugNo={resolveSlugValue(artist.slug_no)}
   slugEn={resolveSlugValue(artist.slug_en)}
   seo={artist.seo}
-  image={artist.image?.image || artist.image}
+  image={artist.image}
 >
   <article class="artist-page">
     <!-- Artist Card - Fluid sizing, larger than listing cards -->
@@ -64,8 +64,8 @@ const excerpt = getMultilingualValue<string>(artist, 'excerpt', language);
 
     <!-- Content below card -->
     {content && Array.isArray(content) && content.length > 0 && (
-      <section class="pagebuilder-content">
-        <h2 class="sr-only">{config.aboutTitle}</h2>
+      <section class="pagebuilder-content" lang={getContentFallbackLang(artist, 'content', content, language)}>
+        <h2 class="sr-only" lang={language === 'no' ? 'nb' : 'en'}>{config.aboutTitle}</h2>
         {content.map((block) => (
           <DynamicComponent block={block} />
         ))}

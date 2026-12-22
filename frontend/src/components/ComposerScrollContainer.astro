@@ -1,4 +1,5 @@
 ---
+import { buildDocumentImageSelection } from '../lib/sanity/queryBuilder.js';
 import { cachedSanityFetch } from '../lib/sanity/cachedFetch.js';
 import ComposerCard from './ComposerCard.astro';
 import ScrollNavigation from './ScrollNavigation.astro';
@@ -38,36 +39,9 @@ if (composerRefs.length > 0) {
     name,
     description_no,
     description_en,
-    "image": {
-      "image": image{
-        asset->{
-          _id,
-          url,
-          metadata {
-            dimensions {
-              width,
-              height,
-              aspectRatio
-            },
-            lqip,
-            palette {
-              dominant {
-                background,
-                foreground
-              }
-            }
-          }
-        },
-        hotspot,
-        crop
-      },
-      "alt": coalesce(imageAlt_no, imageAlt_en, image.alt),
-      "credit": ${currentLanguage === 'en'
-        ? 'coalesce(imageCredit_en, imageCredit_no)'
-        : 'coalesce(imageCredit_no, imageCredit_en)'}
-    }
+    ${buildDocumentImageSelection(currentLanguage)}
   }`
-  composerData = await cachedSanityFetch('composer-scroll', COMPOSER_QUERY, { composerIds: composerRefs })
+  composerData = await cachedSanityFetch(`composer-scroll:media-v2:${currentLanguage}`, COMPOSER_QUERY, { composerIds: composerRefs })
   composerData.sort((a: any, b: any) => (itemOrder.get(a._id) ?? Infinity) - (itemOrder.get(b._id) ?? Infinity))
 }
 

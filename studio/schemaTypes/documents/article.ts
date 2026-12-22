@@ -170,7 +170,7 @@ export const article = defineType({
     }),
 
     // HOVEDBILDE
-    ...multilingualImageFields('image'),
+    ...multilingualImageFields('image', { usedInCards: true }),
     ...publishingFields('publishing', 'artikkelen'),
     ...seoFields,
   ],
